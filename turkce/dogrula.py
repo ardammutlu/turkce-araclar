@@ -1,0 +1,37 @@
+"""T.C. kimlik numarası ve IBAN sağlama (checksum) denetimi."""
+
+import re
+
+
+def tckn_gecerli(numara) -> bool:
+    """11 haneli T.C. kimlik numarasının son iki hanesinin kurala uyup uymadığını denetler.
+
+    Yalnızca biçimi denetler; numaranın gerçekten birine ait olduğunu göstermez.
+    """
+    s = str(numara).strip()
+    if not re.fullmatch(r"[1-9]\d{10}", s):
+        return False
+    h = [int(c) for c in s]
+    onuncu = (sum(h[0:9:2]) * 7 - sum(h[1:8:2])) % 10
+    return h[9] == onuncu and h[10] == sum(h[:10]) % 10
+
+
+def _sade_iban(iban: str) -> str:
+    return re.sub(r"\s+", "", str(iban)).upper()
+
+
+def iban_gecerli(iban: str) -> bool:
+    """IBAN'ı uzunluk ve mod-97 kuralıyla denetler. TR IBAN'ı 26 karakter olmalıdır."""
+    s = _sade_iban(iban)
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", s):
+        return False
+    if s.startswith("TR") and not re.fullmatch(r"TR\d{24}", s):
+        return False
+    yeniden = s[4:] + s[:4]
+    return int("".join(str(int(c, 36)) for c in yeniden)) % 97 == 1
+
+
+def iban_bicimle(iban: str) -> str:
+    """'TR330006100519786457841326' -> 'TR33 0006 1005 1978 6457 8413 26'."""
+    s = _sade_iban(iban)
+    return " ".join(s[i:i + 4] for i in range(0, len(s), 4))

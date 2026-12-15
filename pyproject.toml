@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turkce-araclar"
+version = "1.0.0"
+description = "Türkçe metin araçları: sayıyı yazıya çevirme, ek getirme, Türkçe sıralama, TCKN ve IBAN doğrulama"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ardammutlu" }]
+keywords = ["türkçe", "turkish", "nlp", "sayı", "ünlü uyumu", "iban", "tckn"]
+classifiers = [
+  "Natural Language :: Turkish",
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Kaynak = "https://github.com/ardammutlu/turkce-araclar"
+
+[project.scripts]
+turkce = "turkce.__main__:main"
+
+[tool.setuptools]
+packages = ["turkce"]
+
+[tool.setuptools.package-data]
+turkce = ["py.typed"]

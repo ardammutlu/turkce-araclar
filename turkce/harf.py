@@ -1,0 +1,58 @@
+"""Türkçeye uygun büyük/küçük harf, başlık, sıralama ve slug işlemleri."""
+
+import re
+import unicodedata
+
+ALFABE = "abcçdefgğhıijklmnoöpqrsştuüvwxyz"
+_SIRA = {harf: i for i, harf in enumerate(ALFABE)}
+_ASCII = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+
+
+def kucuk_harf(metin: str) -> str:
+    """'I' harfini 'ı', 'İ' harfini 'i' yaparak küçültür."""
+    return metin.replace("I", "ı").replace("İ", "i").lower()
+
+
+def buyuk_harf(metin: str) -> str:
+    """'i' harfini 'İ', 'ı' harfini 'I' yaparak büyütür."""
+    return metin.replace("i", "İ").replace("ı", "I").upper()
+
+
+def _bas_harfi_buyut(m: re.Match) -> str:
+    sozcuk = kucuk_harf(m.group(0))
+    for i, harf in enumerate(sozcuk):
+        if harf.isalpha():
+            return sozcuk[:i] + buyuk_harf(harf) + sozcuk[i + 1:]
+    return sozcuk
+
+
+def baslik(metin: str) -> str:
+    """Her sözcüğün ilk harfini büyütür. Kesme işaretinden sonrası küçük kalır."""
+    return re.sub(r"\S+", _bas_harfi_buyut, metin)
+
+
+def _harf_sirasi(harf: str) -> tuple:
+    if harf in _SIRA:
+        return (1, _SIRA[harf], 0)
+    taban = unicodedata.normalize("NFKD", harf)[0]
+    if taban in _SIRA:
+        return (1, _SIRA[taban], 1)
+    return (0, ord(harf), 0)
+
+
+def sira_anahtari(metin: str) -> tuple:
+    """sorted(..., key=sira_anahtari) ile Türk alfabesine göre sıralar."""
+    return (tuple(_harf_sirasi(h) for h in kucuk_harf(metin)), metin)
+
+
+def sirala(ogeler, ters: bool = False) -> list:
+    """Metinleri Türk alfabesi sırasına (c, ç, d ... ı, i ... s, ş ...) dizer."""
+    return sorted(ogeler, key=sira_anahtari, reverse=ters)
+
+
+def slug(metin: str, ayrac: str = "-") -> str:
+    """Metni adres çubuğuna uygun hale getirir: 'Çok Güzel Şehir' -> 'cok-guzel-sehir'."""
+    metin = kucuk_harf(metin).translate(_ASCII)
+    metin = unicodedata.normalize("NFKD", metin)
+    metin = "".join(h for h in metin if not unicodedata.combining(h))
+    return re.sub(r"[^a-z0-9]+", ayrac, metin).strip(ayrac)

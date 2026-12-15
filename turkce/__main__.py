@@ -1,0 +1,80 @@
+"""Komut satırı: turkce <komut> ..."""
+
+import argparse
+import sys
+
+from . import (__version__, baslik, buyuk_harf, ek, iban_bicimle, iban_gecerli,
+               kucuk_harf, para_yazi, sayi_yazi, sira_sayi, sirala, slug, tckn_gecerli)
+
+
+def _metin(args) -> str:
+    return " ".join(args.metin) if args.metin else sys.stdin.read().rstrip("\n")
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="turkce", description="Türkçe metin araçları")
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    alt = p.add_subparsers(dest="komut", required=True, metavar="komut")
+
+    k = alt.add_parser("sayi", help="sayıyı yazıya çevirir")
+    k.add_argument("sayi", type=int)
+    k.add_argument("--bitisik", action="store_true", help="boşluksuz yaz")
+    k = alt.add_parser("sira", help="sıra sayısı: 3 -> üçüncü")
+    k.add_argument("sayi", type=int)
+    k = alt.add_parser("para", help="tutarı yazıya çevirir")
+    k.add_argument("tutar")
+    k.add_argument("--bitisik", action="store_true")
+    k = alt.add_parser("ek", help="ek getirir: İstanbul de -> İstanbul'da")
+    k.add_argument("sozcuk")
+    k.add_argument("ek")
+    grup = k.add_mutually_exclusive_group()
+    grup.add_argument("--kisaltma", action="store_const", const=True, dest="kisaltma",
+                      help="harf harf okunan kısaltma (ABD)")
+    grup.add_argument("--sozcuk", action="store_const", const=False, dest="kisaltma",
+                      help="sözcük gibi okunan kısaltma (NATO)")
+    for ad, yardim in [("buyuk", "büyük harfe çevirir"), ("kucuk", "küçük harfe çevirir"),
+                       ("baslik", "baş harfleri büyütür"), ("slug", "adrese uygun yapar")]:
+        k = alt.add_parser(ad, help=yardim)
+        k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
+    k = alt.add_parser("sirala", help="satırları Türk alfabesine göre sıralar")
+    k.add_argument("dosya", nargs="?", type=argparse.FileType("r", encoding="utf-8"),
+                   default=sys.stdin)
+    k.add_argument("-r", "--ters", action="store_true")
+    k = alt.add_parser("tckn", help="T.C. kimlik numarasını denetler")
+    k.add_argument("numara")
+    k = alt.add_parser("iban", help="IBAN'ı denetler ve biçimler")
+    k.add_argument("iban", nargs="+")
+
+    a = p.parse_args(argv)
+    try:
+        if a.komut == "sayi":
+            print(sayi_yazi(a.sayi, a.bitisik))
+        elif a.komut == "sira":
+            print(sira_sayi(a.sayi))
+        elif a.komut == "para":
+            print(para_yazi(a.tutar.replace(",", "."), a.bitisik))
+        elif a.komut == "ek":
+            print(ek(a.sozcuk, a.ek, a.kisaltma))
+        elif a.komut in ("buyuk", "kucuk", "baslik", "slug"):
+            islem = {"buyuk": buyuk_harf, "kucuk": kucuk_harf, "baslik": baslik, "slug": slug}
+            print(islem[a.komut](_metin(a)))
+        elif a.komut == "sirala":
+            satirlar = [s.rstrip("\n") for s in a.dosya if s.strip()]
+            print("\n".join(sirala(satirlar, a.ters)))
+        elif a.komut == "tckn":
+            gecerli = tckn_gecerli(a.numara)
+            print("geçerli" if gecerli else "geçersiz")
+            return 0 if gecerli else 1
+        elif a.komut == "iban":
+            iban = "".join(a.iban)
+            gecerli = iban_gecerli(iban)
+            print(f"{iban_bicimle(iban)}: {'geçerli' if gecerli else 'geçersiz'}")
+            return 0 if gecerli else 1
+    except (ValueError, ArithmeticError) as hata:
+        print(f"hata: {hata}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
