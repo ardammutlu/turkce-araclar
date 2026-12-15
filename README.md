@@ -1,0 +1,161 @@
+# Türkçe Araçları
+
+[![Testler](https://github.com/ardammutlu/turkce-araclar/actions/workflows/test.yml/badge.svg)](https://github.com/ardammutlu/turkce-araclar/actions/workflows/test.yml)
+
+Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için bağımlılığı olmayan küçük bir kütüphane ve komut satırı aracı.
+
+- **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
+- **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
+- **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
+- **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
+- **Slug:** `Çok Güzel Şehir` → `cok-guzel-sehir`
+- **TCKN ve IBAN sağlama denetimi**
+
+README'deki bütün örnekler testlerde gerçekten çalıştırılır; çıktı tutmazsa testler kırmızıya döner.
+
+## Kurulum
+
+```bash
+pip install git+https://github.com/ardammutlu/turkce-araclar
+```
+
+Python 3.10 ve üstü yeterli, başka paket gerekmez.
+
+## Neden gerekli?
+
+Python'un kendi işlevleri Türkçeyi bilmez:
+
+```pycon
+>>> "IŞIK".lower()
+'işik'
+>>> "izmir".upper()
+'IZMIR'
+>>> sorted(["şeker", "çay", "dal", "cam", "sabun"])
+['cam', 'dal', 'sabun', 'çay', 'şeker']
+```
+
+Aynı işler bu kütüphaneyle:
+
+```pycon
+>>> import turkce
+>>> turkce.kucuk_harf("IŞIK")
+'ışık'
+>>> turkce.buyuk_harf("izmir")
+'İZMİR'
+>>> turkce.sirala(["şeker", "çay", "dal", "cam", "sabun"])
+['cam', 'çay', 'dal', 'sabun', 'şeker']
+```
+
+## Ek getirme
+
+Şablonlarda `f"{sehir}'de"` yazmak her şehirde doğru çıkmaz. `ek()` eki sözcüğün okunuşuna göre seçer:
+
+```pycon
+>>> from turkce import ek
+>>> [ek(sehir, "de") for sehir in ["İstanbul", "İzmir", "Kars", "Ordu", "Mehmet"]]
+["İstanbul'da", "İzmir'de", "Kars'ta", "Ordu'da", "Mehmet'te"]
+>>> [ek("Ankara", tur) for tur in ["e", "i", "in", "den", "le"]]
+["Ankara'ya", "Ankara'yı", "Ankara'nın", "Ankara'dan", "Ankara'yla"]
+```
+
+Sayılar okunuşlarının son sözcüğüne göre ek alır (iki bin yirmi **üç** → `'te`):
+
+```pycon
+>>> [ek(yil, "de") for yil in ["2023", "2024", "2025", "2026"]]
+["2023'te", "2024'te", "2025'te", "2026'da"]
+>>> ek("40", "e"), ek("1.000.000", "i"), ek("3,5", "e")
+("40'a", "1.000.000'u", "3,5'e")
+```
+
+Ünlüsü olmayan kısaltmalar harf harf okunur (TBMM → te-be-me-**me**). Sözcük gibi okunanlar sözcük gibi ek alır. Kural tutmadığında `kisaltma=` ile belirtilir:
+
+```pycon
+>>> ek("TBMM", "e"), ek("TDK", "de"), ek("NATO", "in")
+("TBMM'ye", "TDK'de", "NATO'nun")
+>>> ek("ABD", "e", kisaltma=True)
+"ABD'ye"
+```
+
+Son ünlüsü kalın olduğu halde ince ek alan sözcükler de bilinir:
+
+```pycon
+>>> ek("Kemal", "e"), ek("saat", "i", kesme=False)
+("Kemal'e", 'saati')
+```
+
+Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le"`, `"ler"`) ya da adıyla (`"bulunma"`, `"yönelme"`, `"belirtme"`, `"ilgi"`, `"ayrılma"`, `"vasıta"`, `"çoğul"`) verilebilir.
+
+**Sınırı:** Özel adlar, sayılar ve kısaltmalar için yazıldı. Cins adlarda ünsüz yumuşaması (`kitap` → `kitabı`) yapılmaz, çünkü bu kurala bağlı değil, sözcüğe bağlıdır (`top` → `topu`).
+
+## Sayılar
+
+```pycon
+>>> from turkce import sayi_yazi, sira_sayi, para_yazi
+>>> sayi_yazi(1234)
+'bin iki yüz otuz dört'
+>>> sayi_yazi(1_001_000), sayi_yazi(-21)
+('bir milyon bin', 'eksi yirmi bir')
+>>> sayi_yazi(1234, bitisik=True)
+'binikiyüzotuzdört'
+>>> [sira_sayi(n) for n in [1, 3, 4, 40, 100]]
+['birinci', 'üçüncü', 'dördüncü', 'kırkıncı', 'yüzüncü']
+>>> para_yazi(1250.5)
+'bin iki yüz elli lira elli kuruş'
+>>> para_yazi("0.75")
+'yetmiş beş kuruş'
+```
+
+`para_yazi` kuruşu yarısı yukarı yuvarlar ve kayan nokta hatasına düşmemek için `Decimal` kullanır.
+
+## Başlık ve slug
+
+```pycon
+>>> from turkce import baslik, slug
+>>> baslik("istanbul'da IĞDIR (ırmak)")
+"İstanbul'da Iğdır (Irmak)"
+>>> slug("Çok Güzel Şehir: İstanbul & Iğdır!")
+'cok-guzel-sehir-istanbul-igdir'
+```
+
+Python'un `"istanbul'da".title()` çağrısı `"Istanbul'Da"` verir.
+
+## TCKN ve IBAN
+
+```pycon
+>>> from turkce import tckn_gecerli, iban_gecerli, iban_bicimle
+>>> tckn_gecerli("10000000146"), tckn_gecerli("10000000147")
+(True, False)
+>>> iban_gecerli("TR33 0006 1005 1978 6457 8413 26")
+True
+>>> iban_bicimle("TR330006100519786457841326")
+'TR33 0006 1005 1978 6457 8413 26'
+```
+
+Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. Numaranın gerçekten birine ya da bir hesaba ait olduğunu göstermez.
+
+## Komut satırı
+
+```bash
+turkce sayi 2026                 # iki bin yirmi altı
+turkce sira 4                    # dördüncü
+turkce para 12,50                # on iki lira elli kuruş
+turkce ek İstanbul de            # İstanbul'da
+turkce ek ABD e --kisaltma       # ABD'ye
+turkce baslik ırmak kıyısı       # Irmak Kıyısı
+turkce slug "Şirin Köy"          # sirin-koy
+turkce sirala isimler.txt        # satırları Türk alfabesine göre dizer
+turkce tckn 10000000146          # geçerli (çıkış kodu 0)
+turkce iban TR33 0006 1005 1978 6457 8413 26
+```
+
+## Geliştirme
+
+```bash
+python -m unittest -v
+```
+
+Testler sayıları (0'dan kentilyona), 40'tan fazla sözcük ve sayıya 7 ekin getirilmesini, sıralamayı, doğrulamayı, komut satırını ve bu README'deki örnekleri kapsar. GitHub Actions her gönderimde Python 3.10–3.14 ile çalıştırır.
+
+## Lisans
+
+MIT

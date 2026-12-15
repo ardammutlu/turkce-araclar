@@ -1,0 +1,233 @@
+import contextlib
+import doctest
+import io
+import pathlib
+import re
+import unittest
+
+import turkce as t
+from turkce.__main__ import main
+
+KOK = pathlib.Path(__file__).resolve().parent.parent
+
+
+class SayiYazi(unittest.TestCase):
+    def test_ornekler(self):
+        beklenen = {
+            0: "sıfır", 1: "bir", 10: "on", 11: "on bir", 100: "yüz", 101: "yüz bir",
+            110: "yüz on", 999: "dokuz yüz doksan dokuz", 1000: "bin", 1001: "bin bir",
+            1100: "bin yüz", 2000: "iki bin", 21_000: "yirmi bir bin",
+            100_000: "yüz bin", 1_000_000: "bir milyon", 1_001_000: "bir milyon bin",
+            1_000_000_000: "bir milyar", -5: "eksi beş",
+            1234: "bin iki yüz otuz dört",
+            2_147_483_647: "iki milyar yüz kırk yedi milyon dört yüz seksen üç bin altı yüz kırk yedi",
+        }
+        for sayi, yazi in beklenen.items():
+            with self.subTest(sayi=sayi):
+                self.assertEqual(t.sayi_yazi(sayi), yazi)
+
+    def test_bitisik(self):
+        self.assertEqual(t.sayi_yazi(1234, bitisik=True), "binikiyüzotuzdört")
+
+    def test_hatalar(self):
+        for yanlis in (1.5, "12", True, None):
+            with self.subTest(yanlis=yanlis), self.assertRaises(TypeError):
+                t.sayi_yazi(yanlis)
+        with self.assertRaises(ValueError):
+            t.sayi_yazi(10 ** 21)
+        t.sayi_yazi(10 ** 21 - 1)
+
+    def test_sira_sayi(self):
+        beklenen = {
+            0: "sıfırıncı", 1: "birinci", 2: "ikinci", 3: "üçüncü", 4: "dördüncü",
+            5: "beşinci", 6: "altıncı", 7: "yedinci", 8: "sekizinci", 9: "dokuzuncu",
+            10: "onuncu", 20: "yirminci", 30: "otuzuncu", 40: "kırkıncı", 50: "ellinci",
+            60: "altmışıncı", 70: "yetmişinci", 80: "sekseninci", 90: "doksanıncı",
+            100: "yüzüncü", 1000: "bininci", 1_000_000: "bir milyonuncu",
+            24: "yirmi dördüncü",
+        }
+        for sayi, yazi in beklenen.items():
+            with self.subTest(sayi=sayi):
+                self.assertEqual(t.sira_sayi(sayi), yazi)
+        with self.assertRaises(ValueError):
+            t.sira_sayi(-1)
+
+    def test_para(self):
+        self.assertEqual(t.para_yazi(1250.5), "bin iki yüz elli lira elli kuruş")
+        self.assertEqual(t.para_yazi("0.75"), "yetmiş beş kuruş")
+        self.assertEqual(t.para_yazi(0), "sıfır lira")
+        self.assertEqual(t.para_yazi(2), "iki lira")
+        self.assertEqual(t.para_yazi(0.005), "bir kuruş")
+        self.assertEqual(t.para_yazi(-3.1), "eksi üç lira on kuruş")
+        self.assertEqual(t.para_yazi(19.99), "on dokuz lira doksan dokuz kuruş")
+
+
+class Ek(unittest.TestCase):
+    EKLER = ("de", "den", "e", "i", "in", "le", "ler")
+
+    def kontrol(self, tablo, **secenek):
+        for sozcuk, beklenen in tablo.items():
+            for tur, sonuc in zip(self.EKLER, beklenen.split()):
+                if sonuc == "-":
+                    continue
+                with self.subTest(sozcuk=sozcuk, tur=tur):
+                    self.assertEqual(t.ek(sozcuk, tur, **secenek), f"{sozcuk}'{sonuc}")
+
+    def test_ozel_adlar(self):
+        self.kontrol({
+            "İstanbul": "da dan a u un la lar",
+            "Ankara": "da dan ya yı nın yla lar",
+            "İzmir": "de den e i in le ler",
+            "Kars": "ta tan a ı ın la lar",
+            "Türkiye": "de den ye yi nin yle ler",
+            "Mehmet": "te ten e i in le ler",
+            "Ordu": "da dan ya yu nun yla lar",
+            "Düzce": "de den ye yi nin yle ler",
+            "Iğdır": "da dan a ı ın la lar",
+            "Üsküdar": "da dan a ı ın la lar",
+            "Göktürk": "te ten e ü ün le ler",
+            "Bolu": "da dan ya yu nun yla lar",
+            "Kemal": "de den e i in le ler",
+            "Paris": "te ten e i in le ler",
+        })
+
+    def test_sayilar(self):
+        self.kontrol({
+            "0": "da dan a ı ın la lar",
+            "1": "de den e i in le ler",
+            "2": "de den ye yi nin yle ler",
+            "3": "te ten e ü ün le ler",
+            "4": "te ten e ü ün le ler",
+            "5": "te ten e i in le ler",
+            "6": "da dan ya yı nın yla lar",
+            "7": "de den ye yi nin yle ler",
+            "8": "de den e i in le ler",
+            "9": "da dan a u un la lar",
+            "10": "da dan a u un la lar",
+            "40": "ta tan a ı ın la lar",
+            "60": "ta tan a ı ın la lar",
+            "70": "te ten e i in le ler",
+            "100": "de den e ü ün le ler",
+            "1000": "de den e i in le ler",
+            "2023": "te ten e ü ün le ler",
+            "2026": "da dan ya yı nın yla lar",
+            "1.000.000": "da dan a u un la lar",
+            "3,5": "te ten e i in le ler",
+            "2,50": "de den ye yi nin yle ler",
+        })
+
+    def test_kisaltmalar(self):
+        self.kontrol({
+            "TBMM": "de den ye yi nin yle ler",
+            "TDK": "de den ye yi nin yle ler",
+            "CHP": "de den ye yi nin yle ler",
+            "NATO": "da dan ya yu nun yla lar",
+            "ODTÜ": "de den ye yü nün yle ler",
+            "B": "de den ye yi nin yle ler",
+        })
+        self.assertEqual(t.ek("ABD", "e", kisaltma=True), "ABD'ye")
+        self.assertEqual(t.ek("TBMM", "e", kisaltma=False), "TBMM'e")
+
+    def test_ek_adlari_ve_yazilislari(self):
+        for tur in ("bulunma", "da", "ta", "te", "DE"):
+            self.assertEqual(t.ek("Rize", tur), "Rize'de")
+        self.assertEqual(t.ek("Rize", "yönelme"), "Rize'ye")
+        self.assertEqual(t.ek("Rize", "ile"), "Rize'yle")
+        with self.assertRaises(ValueError):
+            t.ek("Rize", "xyz")
+        with self.assertRaises(ValueError):
+            t.ek("...", "de")
+
+    def test_kesmesiz(self):
+        self.assertEqual(t.ek("masa", "de", kesme=False), "masada")
+        self.assertEqual(t.ek("saat", "e", kesme=False), "saate")
+
+    def test_okunus(self):
+        self.assertEqual(t.okunus("2023"), "iki bin yirmi üç")
+        self.assertEqual(t.okunus("TDK"), "ke")
+        self.assertEqual(t.okunus("NATO"), "nato")
+
+
+class Harf(unittest.TestCase):
+    def test_buyuk_kucuk(self):
+        self.assertEqual(t.kucuk_harf("IŞIK İZMİR"), "ışık izmir")
+        self.assertEqual(t.buyuk_harf("ışık izmir"), "IŞIK İZMİR")
+        self.assertEqual(t.buyuk_harf(t.kucuk_harf("Iğdır İl")), "IĞDIR İL")
+        self.assertNotEqual("İ".lower(), "i")  # Python'un kendisi yanlış yapar
+
+    def test_baslik(self):
+        self.assertEqual(t.baslik("istanbul'da IĞDIR (ırmak)"), "İstanbul'da Iğdır (Irmak)")
+        self.assertEqual(t.baslik("  iki   boşluk "), "  İki   Boşluk ")
+
+    def test_sirala(self):
+        karisik = ["şeker", "çay", "cam", "dal", "ıhlamur", "incir", "Zeytin", "sabun",
+                   "öğle", "ot", "uzay", "ülke", "Çiçek", "ağaç", "gül", "ğ", "hece"]
+        self.assertEqual(t.sirala(karisik), [
+            "ağaç", "cam", "çay", "Çiçek", "dal", "gül", "ğ", "hece", "ıhlamur", "incir",
+            "ot", "öğle", "sabun", "şeker", "uzay", "ülke", "Zeytin"])
+        self.assertEqual(t.sirala(["b", "a", "c"], ters=True), ["c", "b", "a"])
+        self.assertEqual(t.sirala(["Ali Veli", "Alican", "Ali"]), ["Ali", "Ali Veli", "Alican"])
+        self.assertEqual(t.sirala(["10", "2", "a"])[-1], "a")
+
+    def test_slug(self):
+        self.assertEqual(t.slug("Çok Güzel Şehir: İstanbul & Iğdır!"),
+                         "cok-guzel-sehir-istanbul-igdir")
+        self.assertEqual(t.slug("Café — Ünlü", "_"), "cafe_unlu")
+        self.assertEqual(t.slug("!!!"), "")
+
+
+class Dogrula(unittest.TestCase):
+    def test_tckn(self):
+        self.assertTrue(t.tckn_gecerli("10000000146"))
+        self.assertTrue(t.tckn_gecerli(10000000146))
+        for yanlis in ("10000000147", "10000000156", "00000000146", "1000000014", "1000000014a", ""):
+            with self.subTest(yanlis=yanlis):
+                self.assertFalse(t.tckn_gecerli(yanlis))
+
+    def test_iban(self):
+        iban = "TR330006100519786457841326"
+        self.assertTrue(t.iban_gecerli(iban))
+        self.assertTrue(t.iban_gecerli("tr33 0006 1005 1978 6457 8413 26"))
+        self.assertTrue(t.iban_gecerli("DE89370400440532013000"))
+        self.assertFalse(t.iban_gecerli(iban[:-1] + "7"))
+        self.assertFalse(t.iban_gecerli("TR33000610051978645784132"))
+        self.assertFalse(t.iban_gecerli("TR33A006100519786457841326"))
+        self.assertEqual(t.iban_bicimle(iban), "TR33 0006 1005 1978 6457 8413 26")
+
+
+class Komut(unittest.TestCase):
+    def calistir(self, *argv):
+        cikti = io.StringIO()
+        with contextlib.redirect_stdout(cikti), contextlib.redirect_stderr(io.StringIO()):
+            kod = main(list(argv))
+        return kod, cikti.getvalue().strip()
+
+    def test_komutlar(self):
+        self.assertEqual(self.calistir("sayi", "1234"), (0, "bin iki yüz otuz dört"))
+        self.assertEqual(self.calistir("sira", "4"), (0, "dördüncü"))
+        self.assertEqual(self.calistir("para", "12,50"), (0, "on iki lira elli kuruş"))
+        self.assertEqual(self.calistir("ek", "İstanbul", "de"), (0, "İstanbul'da"))
+        self.assertEqual(self.calistir("ek", "ABD", "e", "--kisaltma"), (0, "ABD'ye"))
+        self.assertEqual(self.calistir("baslik", "ırmak", "kıyısı"), (0, "Irmak Kıyısı"))
+        self.assertEqual(self.calistir("slug", "Şirin Köy"), (0, "sirin-koy"))
+        self.assertEqual(self.calistir("tckn", "10000000146"), (0, "geçerli"))
+        self.assertEqual(self.calistir("tckn", "10000000147"), (1, "geçersiz"))
+        self.assertEqual(self.calistir("ek", "İstanbul", "xyz")[0], 2)
+
+
+class Readme(unittest.TestCase):
+    def test_ornekler_dogru(self):
+        """README'deki her örnek gerçekten çalıştırılıp çıktısı karşılaştırılır."""
+        metin = (KOK / "README.md").read_text(encoding="utf-8")
+        bloklar = re.findall(r"```pycon\n(.*?)```", metin, re.S)
+        self.assertGreater(len(bloklar), 3)
+        test = doctest.DocTestParser().get_doctest(
+            "\n".join(bloklar), {}, "README.md", "README.md", 0)
+        cikti = io.StringIO()
+        sonuc = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS).run(test, out=cikti.write)
+        self.assertEqual(sonuc.failed, 0, cikti.getvalue())
+        self.assertGreater(sonuc.attempted, 10)
+
+
+if __name__ == "__main__":
+    unittest.main()
