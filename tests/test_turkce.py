@@ -4,6 +4,7 @@ import io
 import pathlib
 import re
 import unittest
+from datetime import date, datetime
 
 import turkce as t
 from turkce.__main__ import main
@@ -193,6 +194,30 @@ class Dogrula(unittest.TestCase):
         self.assertFalse(t.iban_gecerli("TR33000610051978645784132"))
         self.assertFalse(t.iban_gecerli("TR33A006100519786457841326"))
         self.assertEqual(t.iban_bicimle(iban), "TR33 0006 1005 1978 6457 8413 26")
+
+
+class Tarih(unittest.TestCase):
+    def test_kisa(self):
+        self.assertEqual(t.tarih_yazi(date(2026, 12, 16)), "16 Aralık 2026 Çarşamba")
+        self.assertEqual(t.tarih_yazi(date(2024, 2, 29)), "29 Şubat 2024 Perşembe")
+        self.assertEqual(t.tarih_yazi(date(2026, 8, 30), gun_adi=False), "30 Ağustos 2026")
+
+    def test_uzun(self):
+        self.assertEqual(t.tarih_yazi(date(2026, 12, 16), uzun=True),
+                         "on altı aralık iki bin yirmi altı çarşamba")
+        self.assertEqual(t.tarih_yazi(date(1923, 10, 29), uzun=True, gun_adi=False),
+                         "yirmi dokuz ekim bin dokuz yüz yirmi üç")
+
+    def test_butun_gunler_ve_aylar(self):
+        gunler = {t.tarih_yazi(date(2026, 1, g)).split()[-1] for g in range(5, 12)}
+        self.assertEqual(gunler, set(t.tarih.GUNLER))
+        self.assertEqual([t.tarih_yazi(date(2026, a, 1)).split()[1] for a in range(1, 13)],
+                         t.tarih.AYLAR)
+
+    def test_datetime_ve_hata(self):
+        self.assertEqual(t.tarih_yazi(datetime(2026, 4, 23, 15, 0)), "23 Nisan 2026 Perşembe")
+        with self.assertRaises(TypeError):
+            t.tarih_yazi("2026-12-16")
 
 
 class Komut(unittest.TestCase):

@@ -4,10 +4,11 @@ from .dogrula import iban_bicimle, iban_gecerli, tckn_gecerli
 from .ek import ek, okunus
 from .harf import baslik, buyuk_harf, kucuk_harf, sira_anahtari, sirala, slug
 from .sayi import para_yazi, sayi_yazi, sira_sayi
+from .tarih import tarih_yazi
 
 __version__ = "1.0.0"
 __all__ = [
     "baslik", "buyuk_harf", "ek", "iban_bicimle", "iban_gecerli", "kucuk_harf",
     "okunus", "para_yazi", "sayi_yazi", "sira_anahtari", "sira_sayi", "sirala",
-    "slug", "tckn_gecerli",
+    "slug", "tarih_yazi", "tckn_gecerli",
 ]
