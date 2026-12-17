@@ -85,7 +85,14 @@ Son ünlüsü kalın olduğu halde ince ek alan sözcükler de bilinir:
 ("Kemal'e", 'saati')
 ```
 
-Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le"`, `"ler"`) ya da adıyla (`"bulunma"`, `"yönelme"`, `"belirtme"`, `"ilgi"`, `"ayrılma"`, `"vasıta"`, `"çoğul"`) verilebilir.
+Rakamla yazılan sıra sayıları da kesmeyle ek alır:
+
+```pycon
+>>> [ek(n, "inci") for n in ["1", "2", "3", "6", "10", "40"]]
+["1'inci", "2'nci", "3'üncü", "6'ncı", "10'uncu", "40'ıncı"]
+```
+
+Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le"`, `"ler"`) ya da adıyla (`"bulunma"`, `"yönelme"`, `"belirtme"`, `"ilgi"`, `"ayrılma"`, `"vasıta"`, `"çoğul"`, `"sıra"`) verilebilir.
 
 **Sınırı:** Özel adlar, sayılar ve kısaltmalar için yazıldı. Cins adlarda ünsüz yumuşaması (`kitap` → `kitabı`) yapılmaz, çünkü bu kurala bağlı değil, sözcüğe bağlıdır (`top` → `topu`).
 

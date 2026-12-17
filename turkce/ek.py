@@ -34,6 +34,7 @@ EKLER = {
     "ilgi": ("in", "ın", "un", "ün", "nin", "nın", "nun", "nün"),
     "vasıta": ("le", "la", "yle", "yla", "ile"),
     "çoğul": ("ler", "lar"),
+    "sıra": ("inci", "ıncı", "uncu", "üncü", "nci", "ncı", "ncu", "ncü"),
 }
 _EK_ADI = {yazilis: ad for ad, yazilislar in EKLER.items() for yazilis in (ad, *yazilislar)}
 _SAYI = re.compile(r"^-?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$")
@@ -63,7 +64,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True) 
     """Sözcüğe hal ekini getirir: ek('İstanbul', 'de') -> "İstanbul'da".
 
     tur bir ekin yazılışı ('de', 'e', 'i', 'in', 'den', 'le', 'ler') ya da adıdır
-    ('bulunma', 'yönelme' ...). Özel adlar, sayılar ve kısaltmalar içindir: cins
+    ('bulunma', 'yönelme' ...). 'inci' ya da 'sıra', rakamla sıra sayısı yazar
+    (15'inci). Özel adlar, sayılar ve kısaltmalar içindir: cins
     adlardaki ünsüz yumuşaması (kitap -> kitabı) yapılmaz.
     """
     ad = _EK_ADI.get(kucuk_harf(tur).strip())
@@ -87,6 +89,7 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True) 
         "ilgi": dar + "n",
         "vasıta": "l" + genis,
         "çoğul": "l" + genis + "r",
+        "sıra": ("" if unluyle_biter else dar) + "nc" + dar,  # 2'nci, 3'üncü
     }
     son_ek = (kaynastirma if unluyle_biter else "") + ekler[ad]
     return sozcuk.strip() + ("'" if kesme else "") + son_ek

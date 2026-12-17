@@ -139,6 +139,16 @@ class Ek(unittest.TestCase):
         with self.assertRaises(ValueError):
             t.ek("...", "de")
 
+    def test_rakamla_sira_sayisi(self):
+        beklenen = {"1": "1'inci", "2": "2'nci", "3": "3'üncü", "4": "4'üncü", "5": "5'inci",
+                    "6": "6'ncı", "9": "9'uncu", "10": "10'uncu", "20": "20'nci",
+                    "40": "40'ıncı", "100": "100'üncü", "1000": "1000'inci", "15": "15'inci"}
+        for sayi, yazi in beklenen.items():
+            with self.subTest(sayi=sayi):
+                self.assertEqual(t.ek(sayi, "inci"), yazi)
+        self.assertEqual(t.ek("3", "sıra"), "3'üncü")
+        self.assertEqual(t.ek("3", "ncı"), "3'üncü")
+
     def test_kesmesiz(self):
         self.assertEqual(t.ek("masa", "de", kesme=False), "masada")
         self.assertEqual(t.ek("saat", "e", kesme=False), "saate")
