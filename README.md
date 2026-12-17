@@ -178,7 +178,11 @@ Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. N
 turkce sayi 2026                 # iki bin yirmi altı
 turkce sira 4                    # dördüncü
 turkce para 12,50                # on iki lira elli kuruş
+turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)
+turkce saat 14:30                # on dört otuz
+turkce hecele elma Türkiye       # el-ma Tür-ki-ye
 turkce ek İstanbul de            # İstanbul'da
+turkce ek 3 inci                 # 3'üncü
 turkce ek ABD e --kisaltma       # ABD'ye
 turkce baslik ırmak kıyısı       # Irmak Kıyısı
 turkce slug "Şirin Köy"          # sirin-koy

@@ -2,9 +2,11 @@
 
 import argparse
 import sys
+from datetime import date
 
-from . import (__version__, baslik, buyuk_harf, ek, iban_bicimle, iban_gecerli,
-               kucuk_harf, para_yazi, sayi_yazi, sira_sayi, sirala, slug, tckn_gecerli)
+from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
+               kucuk_harf, para_yazi, saat_yazi, sayi_yazi, sira_sayi, sirala, slug,
+               tarih_yazi, tckn_gecerli)
 
 
 def _metin(args) -> str:
@@ -24,6 +26,13 @@ def main(argv=None) -> int:
     k = alt.add_parser("para", help="tutarı yazıya çevirir")
     k.add_argument("tutar")
     k.add_argument("--bitisik", action="store_true")
+    k = alt.add_parser("tarih", help="tarihi yazıya çevirir (YYYY-AA-GG, verilmezse bugün)")
+    k.add_argument("tarih", nargs="?", type=date.fromisoformat, default=None)
+    k.add_argument("--uzun", action="store_true", help="sayıları da yazıyla yaz")
+    k = alt.add_parser("saat", help="saati yazıya çevirir: 14:30 -> on dört otuz")
+    k.add_argument("saat")
+    k = alt.add_parser("hecele", help="sözcükleri hecelerine ayırır")
+    k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("ek", help="ek getirir: İstanbul de -> İstanbul'da")
     k.add_argument("sozcuk")
     k.add_argument("ek")
@@ -53,6 +62,12 @@ def main(argv=None) -> int:
             print(sira_sayi(a.sayi))
         elif a.komut == "para":
             print(para_yazi(a.tutar.replace(",", "."), a.bitisik))
+        elif a.komut == "tarih":
+            print(tarih_yazi(a.tarih or date.today(), uzun=a.uzun))
+        elif a.komut == "saat":
+            print(saat_yazi(a.saat))
+        elif a.komut == "hecele":
+            print(" ".join("-".join(hecele(s)) for s in _metin(a).split()))
         elif a.komut == "ek":
             print(ek(a.sozcuk, a.ek, a.kisaltma))
         elif a.komut in ("buyuk", "kucuk", "baslik", "slug"):

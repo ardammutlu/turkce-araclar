@@ -287,6 +287,13 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("tckn", "10000000146"), (0, "geçerli"))
         self.assertEqual(self.calistir("tckn", "10000000147"), (1, "geçersiz"))
         self.assertEqual(self.calistir("ek", "İstanbul", "xyz")[0], 2)
+        self.assertEqual(self.calistir("tarih", "2026-12-16"), (0, "16 Aralık 2026 Çarşamba"))
+        self.assertEqual(self.calistir("tarih", "1923-10-29", "--uzun"),
+                         (0, "yirmi dokuz ekim bin dokuz yüz yirmi üç pazartesi"))
+        self.assertEqual(self.calistir("tarih")[1], t.tarih_yazi(date.today()))
+        self.assertEqual(self.calistir("saat", "14:30"), (0, "on dört otuz"))
+        self.assertEqual(self.calistir("saat", "25:00")[0], 2)
+        self.assertEqual(self.calistir("hecele", "elma", "Türkiye"), (0, "el-ma Tür-ki-ye"))
 
 
 class Readme(unittest.TestCase):
