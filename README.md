@@ -6,6 +6,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 
 - **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
+- **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz`.
 - **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
@@ -117,6 +118,20 @@ Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le
 
 `para_yazi` kuruşu yarısı yukarı yuvarlar ve kayan nokta hatasına düşmemek için `Decimal` kullanır.
 
+`sayi_oku` tersini yapar: yazıyla yazılmış sayıyı rakama çevirir. Büyük harfli ve bitişik yazılanları da okur, sırası bozuk ya da Türkçede söylenmeyen biçimleri (`bir bin`, `on yüz`) `ValueError` ile reddeder:
+
+```pycon
+>>> from turkce import sayi_oku
+>>> sayi_oku("bin iki yüz otuz dört"), sayi_oku("EKSİ YİRMİ BİR")
+(1234, -21)
+>>> sayi_oku("binikiyüzotuzdört"), sayi_oku("bir milyon bin")
+(1234, 1001000)
+>>> sayi_oku("bir bin")
+Traceback (most recent call last):
+...
+ValueError: 'bir bin' denmez, 'bin' yazılır: 'bir bin'
+```
+
 ## Tarih
 
 ```pycon
@@ -176,6 +191,7 @@ Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. N
 
 ```bash
 turkce sayi 2026                 # iki bin yirmi altı
+turkce oku bin iki yüz otuz dört  # 1234
 turkce sira 4                    # dördüncü
 turkce para 12,50                # on iki lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)
@@ -197,7 +213,7 @@ turkce iban TR33 0006 1005 1978 6457 8413 26
 python -m unittest -v
 ```
 
-Testler sayıları (0'dan kentilyona), 40'tan fazla sözcük ve sayıya 7 ekin getirilmesini, sıralamayı, doğrulamayı, komut satırını ve bu README'deki örnekleri kapsar. GitHub Actions her gönderimde Python 3.10–3.14 ile çalıştırır.
+Testler sayıları (0'dan kentilyona, yazıdan sayıya gidiş-dönüş dahil), 40'tan fazla sözcük ve sayıya 7 ekin getirilmesini, sıralamayı, doğrulamayı, komut satırını ve bu README'deki örnekleri kapsar. GitHub Actions her gönderimde Python 3.10–3.14 ile çalıştırır.
 
 ## Lisans
 

@@ -38,6 +38,29 @@ class SayiYazi(unittest.TestCase):
             t.sayi_yazi(10 ** 21)
         t.sayi_yazi(10 ** 21 - 1)
 
+    def test_oku_gidis_donus(self):
+        sayilar = list(range(-1100, 2101)) + [
+            10_000, 100_000, 1_000_000, 1_001_000, 2_147_483_647, 10 ** 21 - 1, -(10 ** 18)]
+        for sayi in sayilar:
+            with self.subTest(sayi=sayi):
+                self.assertEqual(t.sayi_oku(t.sayi_yazi(sayi)), sayi)
+                self.assertEqual(t.sayi_oku(t.sayi_yazi(sayi, bitisik=True)), sayi)
+
+    def test_oku_yazim(self):
+        self.assertEqual(t.sayi_oku("  İKİ   MİLYON  "), 2_000_000)
+        self.assertEqual(t.sayi_oku("Bin Dokuz Yüz Yirmi Üç"), 1923)
+        self.assertEqual(t.sayi_oku("altmışaltı"), 66)
+        self.assertEqual(t.sayi_oku("yüz bin"), 100_000)
+
+    def test_oku_hatalar(self):
+        for yanlis in ("", "eksi", "elma", "bir bin", "bir yüz", "bin bin", "bin milyon",
+                       "on yüz", "iki iki", "on bir on", "milyon", "eksi sıfır",
+                       "sıfır bir", "bir eksi", "yüz yüz", "beş yüz iki yüz"):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.sayi_oku(yanlis)
+        with self.assertRaises(TypeError):
+            t.sayi_oku(12)
+
     def test_sira_sayi(self):
         beklenen = {
             0: "sıfırıncı", 1: "birinci", 2: "ikinci", 3: "üçüncü", 4: "dördüncü",
@@ -279,6 +302,8 @@ class Komut(unittest.TestCase):
     def test_komutlar(self):
         self.assertEqual(self.calistir("sayi", "1234"), (0, "bin iki yüz otuz dört"))
         self.assertEqual(self.calistir("sira", "4"), (0, "dördüncü"))
+        self.assertEqual(self.calistir("oku", "bin", "iki", "yüz", "otuz", "dört"), (0, "1234"))
+        self.assertEqual(self.calistir("oku", "iki", "elma")[0], 2)
         self.assertEqual(self.calistir("para", "12,50"), (0, "on iki lira elli kuruş"))
         self.assertEqual(self.calistir("ek", "İstanbul", "de"), (0, "İstanbul'da"))
         self.assertEqual(self.calistir("ek", "ABD", "e", "--kisaltma"), (0, "ABD'ye"))

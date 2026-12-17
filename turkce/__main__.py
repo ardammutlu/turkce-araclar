@@ -5,7 +5,7 @@ import sys
 from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
-               kucuk_harf, para_yazi, saat_yazi, sayi_yazi, sira_sayi, sirala, slug,
+               kucuk_harf, para_yazi, saat_yazi, sayi_oku, sayi_yazi, sira_sayi, sirala, slug,
                tarih_yazi, tckn_gecerli)
 
 
@@ -21,6 +21,8 @@ def main(argv=None) -> int:
     k = alt.add_parser("sayi", help="sayıyı yazıya çevirir")
     k.add_argument("sayi", type=int)
     k.add_argument("--bitisik", action="store_true", help="boşluksuz yaz")
+    k = alt.add_parser("oku", help="yazıyla sayıyı rakama çevirir: bin iki yüz -> 1200")
+    k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("sira", help="sıra sayısı: 3 -> üçüncü")
     k.add_argument("sayi", type=int)
     k = alt.add_parser("para", help="tutarı yazıya çevirir")
@@ -58,6 +60,8 @@ def main(argv=None) -> int:
     try:
         if a.komut == "sayi":
             print(sayi_yazi(a.sayi, a.bitisik))
+        elif a.komut == "oku":
+            print(sayi_oku(_metin(a)))
         elif a.komut == "sira":
             print(sira_sayi(a.sayi))
         elif a.komut == "para":

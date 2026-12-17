@@ -2,6 +2,8 @@
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from .harf import kucuk_harf
+
 _BIRLER = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
 _ONLAR = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
 _BASAMAKLAR = ["", "bin", "milyon", "milyar", "trilyon", "katrilyon", "kentilyon"]
@@ -52,6 +54,80 @@ def sayi_yazi(sayi: int, bitisik: bool = False) -> str:
         if basamak:
             sozcukler.append(_BASAMAKLAR[basamak])
     return ("" if bitisik else " ").join(sozcukler)
+
+
+_SOZCUKLER = {"yüz": 100, "sıfır": 0, "eksi": -1}
+_SOZCUKLER.update({s: i for i, s in enumerate(_BIRLER) if s})
+_SOZCUKLER.update({s: i * 10 for i, s in enumerate(_ONLAR) if s})
+_SOZCUKLER.update({s: 1000 ** i for i, s in enumerate(_BASAMAKLAR) if s})
+
+
+def _parcala(metin: str) -> list:
+    """Boşluklu ya da bitişik yazıyı sözcüklere ayırır: 'binikiyüz' -> ['bin', 'iki', 'yüz']."""
+    sozcukler = []
+    for parca in kucuk_harf(metin).split():
+        while parca:
+            aday = max((s for s in _SOZCUKLER if parca.startswith(s)), key=len, default=None)
+            if aday is None:
+                raise ValueError(f"sayı sözcüğü değil: {parca!r}")
+            sozcukler.append(aday)
+            parca = parca[len(aday):]
+    return sozcukler
+
+
+def _uclu_oku(sozcukler: list, metin: str) -> int:
+    """['iki', 'yüz', 'otuz', 'dört'] -> 234; sayi_yazi'nin yazdığı sıra dışındakileri reddeder."""
+    deger, i = 0, 0
+    if sozcukler[:1] == ["yüz"]:
+        deger, i = 100, 1
+    elif sozcukler[1:2] == ["yüz"] and sozcukler[0] in _BIRLER:
+        if sozcukler[0] == "bir":
+            raise ValueError(f"'bir yüz' denmez, 'yüz' yazılır: {metin!r}")
+        deger, i = _SOZCUKLER[sozcukler[0]] * 100, 2
+    if i < len(sozcukler) and sozcukler[i] in _ONLAR:
+        deger, i = deger + _SOZCUKLER[sozcukler[i]], i + 1
+    if i < len(sozcukler) and sozcukler[i] in _BIRLER:
+        deger, i = deger + _SOZCUKLER[sozcukler[i]], i + 1
+    if i != len(sozcukler):
+        raise ValueError(f"sözcük sırası yanlış: {metin!r}")
+    return deger
+
+
+def sayi_oku(metin: str) -> int:
+    """'bin iki yüz otuz dört' -> 1234. sayi_yazi'nin tersi; bitişik yazıyı da okur."""
+    if not isinstance(metin, str):
+        raise TypeError(f"metin bekleniyordu: {metin!r}")
+    sozcukler = _parcala(metin)
+    isaret = 1
+    if sozcukler[:1] == ["eksi"]:
+        isaret, sozcukler = -1, sozcukler[1:]
+    if not sozcukler:
+        raise ValueError(f"sayı yok: {metin!r}")
+    if sozcukler == ["sıfır"]:
+        if isaret < 0:
+            raise ValueError(f"'eksi sıfır' denmez: {metin!r}")
+        return 0
+    if "sıfır" in sozcukler or "eksi" in sozcukler:
+        raise ValueError(f"sözcük sırası yanlış: {metin!r}")
+    toplam, grup, son_basamak = 0, [], None
+    for sozcuk in sozcukler + [None]:
+        basamak = _SOZCUKLER[sozcuk] if sozcuk else 1
+        if sozcuk is not None and basamak < 1000:
+            grup.append(sozcuk)
+            continue
+        if son_basamak is not None and basamak >= son_basamak:
+            raise ValueError(f"basamaklar büyükten küçüğe sıralanmalı: {metin!r}")
+        deger = _uclu_oku(grup, metin)
+        if basamak == 1000 and grup == ["bir"]:
+            raise ValueError(f"'bir bin' denmez, 'bin' yazılır: {metin!r}")
+        if not deger:
+            if basamak == 1000:
+                deger = 1  # "bin" tek başına bin demektir
+            elif basamak > 1:
+                raise ValueError(f"'{sozcuk}' önünde sayı olmalı: {metin!r}")
+        toplam += deger * basamak
+        grup, son_basamak = [], basamak
+    return isaret * toplam
 
 
 def sira_sayi(sayi: int) -> str:
