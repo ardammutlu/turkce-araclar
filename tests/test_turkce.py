@@ -220,6 +220,25 @@ class Tarih(unittest.TestCase):
             t.tarih_yazi("2026-12-16")
 
 
+class Saat(unittest.TestCase):
+    def test_ornekler(self):
+        beklenen = {"14:30": "on dört otuz", "09:05": "dokuz sıfır beş", "07:00": "yedi",
+                    "00:00": "sıfır", "23:59": "yirmi üç elli dokuz", "8.15": "sekiz on beş"}
+        for saat, yazi in beklenen.items():
+            with self.subTest(saat=saat):
+                self.assertEqual(t.saat_yazi(saat), yazi)
+
+    def test_time_ve_datetime(self):
+        from datetime import time
+        self.assertEqual(t.saat_yazi(time(12, 40)), "on iki kırk")
+        self.assertEqual(t.saat_yazi(datetime(2026, 1, 1, 6, 1)), "altı sıfır bir")
+
+    def test_hatalar(self):
+        for yanlis in ("24:00", "12:60", "12", "on iki", 1230):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.saat_yazi(yanlis)
+
+
 class Komut(unittest.TestCase):
     def calistir(self, *argv):
         cikti = io.StringIO()

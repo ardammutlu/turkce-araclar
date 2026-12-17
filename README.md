@@ -7,6 +7,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
+- **Saati yazıya çevirme:** `14:30` → `on dört otuz`.
 - **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
 - **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
 - **Slug:** `Çok Güzel Şehir` → `cok-guzel-sehir`
@@ -120,6 +121,14 @@ Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le
 ```
 
 Python'un `strftime("%B")` çağrısı sistemin diline bağlıdır; çoğu sunucuda `December` verir.
+
+## Saat
+
+```pycon
+>>> from turkce import saat_yazi
+>>> saat_yazi("14:30"), saat_yazi("09:05"), saat_yazi("07:00")
+('on dört otuz', 'dokuz sıfır beş', 'yedi')
+```
 
 ## Başlık ve slug
 
