@@ -230,6 +230,26 @@ class Tarih(unittest.TestCase):
             t.tarih_yazi("2026-12-16")
 
 
+class Hece(unittest.TestCase):
+    def test_ornekler(self):
+        beklenen = {
+            "kalem": "ka-lem", "elma": "el-ma", "türkçe": "türk-çe", "saat": "sa-at",
+            "Türkiye": "Tür-ki-ye", "İstanbul": "İs-tan-bul", "Ankara": "An-ka-ra",
+            "kırk": "kırk", "trafik": "tra-fik", "strateji": "stra-te-ji",
+            "okul": "o-kul", "araba": "a-ra-ba", "Iğdır": "Iğ-dır",
+            "kahramanmaraş": "kah-ra-man-ma-raş", "elektrik": "e-lek-trik",
+            "kontrol": "kon-trol", "Kırkpınar": "Kırk-pı-nar", "Kırklareli": "Kırk-la-re-li",
+            "Türkler": "Türk-ler", "elektronik": "e-lek-tro-nik",
+        }
+        for sozcuk, heceler in beklenen.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual("-".join(t.hecele(sozcuk)), heceler)
+
+    def test_unlusuz_ve_bos(self):
+        self.assertEqual(t.hecele("TBMM"), ["TBMM"])
+        self.assertEqual(t.hecele(""), [])
+
+
 class Saat(unittest.TestCase):
     def test_ornekler(self):
         beklenen = {"14:30": "on dört otuz", "09:05": "dokuz sıfır beş", "07:00": "yedi",

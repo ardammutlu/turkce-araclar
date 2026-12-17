@@ -8,6 +8,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz`.
+- **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
 - **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
 - **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
 - **Slug:** `Çok Güzel Şehir` → `cok-guzel-sehir`
@@ -135,6 +136,14 @@ Python'un `strftime("%B")` çağrısı sistemin diline bağlıdır; çoğu sunuc
 >>> from turkce import saat_yazi
 >>> saat_yazi("14:30"), saat_yazi("09:05"), saat_yazi("07:00")
 ('on dört otuz', 'dokuz sıfır beş', 'yedi')
+```
+
+## Heceleme
+
+```pycon
+>>> from turkce import hecele
+>>> hecele("Türkiye"), hecele("elektrik")
+(['Tür', 'ki', 'ye'], ['e', 'lek', 'trik'])
 ```
 
 ## Başlık ve slug
