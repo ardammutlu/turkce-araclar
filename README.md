@@ -105,6 +105,15 @@ Cins adlar `kesme=False` ile ek alır. O zaman ünlüyle başlayan eklerde üns�
 ['topu', 'saçı', 'devleti', 'hukuku']
 ```
 
+Son hecesindeki ünlüyü düşüren sözcükler de bilinir (ünlü düşmesi). Ünsüzle başlayan eklerde ünlü yerinde kalır:
+
+```pycon
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["ağız", "burun", "oğul", "şehir", "isim"]]
+['ağzı', 'burnu', 'oğlu', 'şehri', 'ismi']
+>>> ek("şehir", "de", kesme=False), ek("şehir", "e", kesme=False)
+('şehirde', 'şehre')
+```
+
 **Sınırı:** Yumuşama kurala değil sözcüğe bağlıdır. Çok heceli sözcüklerde `p`, `ç`, `k` yumuşar, tek hecelilerde ve `t` ile bitenlerde yumuşamaz. Bunun dışında kalan sözcükler (`kap` → `kabı`, `umut` → `umudu`, `merak` → `merakı`) kısa bir listede tutulur. Listede olmayan bir istisnada `yumusama=False` ya da `True` verilebilir.
 
 ## Sayılar
@@ -223,7 +232,7 @@ turkce iban TR33 0006 1005 1978 6457 8413 26
 python -m unittest -v
 ```
 
-Testler sayıları (0'dan kentilyona, yazıdan sayıya gidiş-dönüş dahil), 40'tan fazla sözcük ve sayıya 7 ekin getirilmesini, cins adlarda ünsüz yumuşamasını, sıralamayı, doğrulamayı, komut satırını ve bu README'deki örnekleri kapsar. GitHub Actions her gönderimde Python 3.10–3.14 ile çalıştırır.
+Testler sayıları (0'dan kentilyona, yazıdan sayıya gidiş-dönüş dahil), 40'tan fazla sözcük ve sayıya 7 ekin getirilmesini, cins adlarda ünsüz yumuşamasını ve ünlü düşmesini, sıralamayı, doğrulamayı, komut satırını ve bu README'deki örnekleri kapsar. GitHub Actions her gönderimde Python 3.10–3.14 ile çalıştırır.
 
 ## Lisans
 

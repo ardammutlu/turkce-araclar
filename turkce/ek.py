@@ -43,6 +43,13 @@ YUMUSAYANLAR = frozenset({
     "umut", "yiğit", "yoğurt",
 })
 
+# Ünlüyle başlayan ek alınca son hecesindeki ünlüyü düşüren sözcükler (ağız -> ağzı).
+UNLU_DUSENLER = frozenset({
+    "ağız", "akıl", "alın", "bağır", "beyin", "boyun", "burun", "böğür", "devir", "fikir",
+    "gönül", "göğüs", "hüküm", "isim", "kahır", "karın", "keyif", "kısım", "metin", "nakil",
+    "nehir", "oğul", "omuz", "ömür", "resim", "sabır", "seyir", "şehir", "vakit", "zehir",
+})
+
 EKLER = {
     "bulunma": ("de", "da", "te", "ta"),
     "ayrılma": ("den", "dan", "ten", "tan"),
@@ -90,6 +97,13 @@ def _yumusat(sozcuk: str) -> str:
     return sozcuk[:-1] + yeni
 
 
+def _unlu_dusur(sozcuk: str) -> str:
+    """'ağız' -> 'ağz': listedeki sözcüklerin son hecesindeki ünlüyü düşürür."""
+    if kucuk_harf(sozcuk.split()[-1]) not in UNLU_DUSENLER:
+        return sozcuk
+    return sozcuk[:-2] + sozcuk[-1]
+
+
 def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
        yumusama: bool | None = None) -> str:
     """Sözcüğe hal ekini getirir: ek('İstanbul', 'de') -> "İstanbul'da".
@@ -97,7 +111,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     tur bir ekin yazılışı ('de', 'e', 'i', 'in', 'den', 'le', 'ler') ya da adıdır
     ('bulunma', 'yönelme' ...). 'inci' ya da 'sıra', rakamla sıra sayısı yazar
     (15'inci). kesme=False ile cins adlara da ek getirir; o zaman ünlüyle başlayan
-    eklerde ünsüz yumuşaması yapılır (kitap -> kitabı, ağaç -> ağaca). Özel adlarda
+    eklerde ünsüz yumuşaması (kitap -> kitabı, ağaç -> ağaca) ve bilinen sözcüklerde
+    ünlü düşmesi (ağız -> ağzı, şehir -> şehri) yapılır. Özel adlarda
     yumuşama yazıya yansımaz (Mehmet'e). yumusama=True/False bu seçimi zorlar.
     """
     ad = _EK_ADI.get(kucuk_harf(tur).strip())
@@ -127,6 +142,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     govde = sozcuk.strip()
     if yumusama is None:
         yumusama = not kesme and not govde.isupper()
+    if not kesme and son_ek[0] in UNLULER:
+        govde = _unlu_dusur(govde)
     if yumusama and son_ek[0] in UNLULER:
         govde = _yumusat(govde)
     return govde + ("'" if kesme else "") + son_ek

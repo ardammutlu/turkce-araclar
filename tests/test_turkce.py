@@ -200,6 +200,23 @@ class Ek(unittest.TestCase):
                     self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
         self.assertEqual(t.ek("Ali'nin kitap", "i", kesme=False), "Ali'nin kitabı")
 
+    def test_cins_adlarda_unlu_dusmesi(self):
+        beklenen = {
+            "ağız": "ağızda ağza ağzı ağzın ağızla",
+            "burun": "burunda burna burnu burnun burunla",
+            "oğul": "oğulda oğla oğlu oğlun oğulla",
+            "şehir": "şehirde şehre şehri şehrin şehirle",
+            "isim": "isimde isme ismi ismin isimle",
+            "göğüs": "göğüste göğse göğsü göğsün göğüsle",
+            "vakit": "vakitte vakte vakti vaktin vakitle",
+        }
+        for sozcuk, sonuclar in beklenen.items():
+            for tur, sonuc in zip(("de", "e", "i", "in", "le"), sonuclar.split()):
+                with self.subTest(sozcuk=sozcuk, tur=tur):
+                    self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
+        self.assertEqual(t.ek("Ömür", "e"), "Ömür'e")  # özel adda ünlü düşmez
+        self.assertEqual(t.ek("kalem", "i", kesme=False), "kalemi")
+
     def test_ozel_adlarda_yumusama_yazilmaz(self):
         self.assertEqual(t.ek("Mehmet", "e"), "Mehmet'e")
         self.assertEqual(t.ek("Sinop", "i"), "Sinop'u")
