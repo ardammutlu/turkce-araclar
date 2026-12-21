@@ -58,6 +58,9 @@ EKLER = {
     "ilgi": ("in", "ın", "un", "ün", "nin", "nın", "nun", "nün"),
     "vasıta": ("le", "la", "yle", "yla", "ile"),
     "çoğul": ("ler", "lar"),
+    # 3. tekil kişi iyelik eki; "i" yazılışı belirtme ekine ait olduğu için
+    # adıyla ya da ünlüyle biten sözcükteki biçimiyle ("si") verilir.
+    "iyelik": ("si", "sı", "su", "sü"),
     "sıra": ("inci", "ıncı", "uncu", "üncü", "nci", "ncı", "ncu", "ncü"),
 }
 _EK_ADI = {yazilis: ad for ad, yazilislar in EKLER.items() for yazilis in (ad, *yazilislar)}
@@ -127,12 +130,14 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     dar = _DAR[unlu]
     unluyle_biter = okunan[-1] in UNLULER
     d = "t" if okunan[-1] in SERT else "d"
-    kaynastirma = {"yönelme": "y", "belirtme": "y", "vasıta": "y", "ilgi": "n"}.get(ad, "")
+    kaynastirma = {"yönelme": "y", "belirtme": "y", "vasıta": "y", "ilgi": "n",
+                   "iyelik": "s"}.get(ad, "")
     ekler = {
         "bulunma": d + genis,
         "ayrılma": d + genis + "n",
         "yönelme": genis,
         "belirtme": dar,
+        "iyelik": dar,  # masası, kitabı, ağzı
         "ilgi": dar + "n",
         "vasıta": "l" + genis,
         "çoğul": "l" + genis + "r",

@@ -217,6 +217,18 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("Ömür", "e"), "Ömür'e")  # özel adda ünlü düşmez
         self.assertEqual(t.ek("kalem", "i", kesme=False), "kalemi")
 
+    def test_iyelik(self):
+        beklenen = {"masa": "masası", "kapı": "kapısı", "ütü": "ütüsü", "kalem": "kalemi",
+                    "kitap": "kitabı", "çocuk": "çocuğu", "ağız": "ağzı", "renk": "rengi",
+                    "saat": "saati", "top": "topu", "göz": "gözü"}
+        for sozcuk, sonuc in beklenen.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual(t.ek(sozcuk, "iyelik", kesme=False), sonuc)
+        for tur in ("si", "sı", "su", "sü", "iyelik"):
+            self.assertEqual(t.ek("Ankara", tur), "Ankara'sı")
+        self.assertEqual(t.ek("İzmir", "iyelik"), "İzmir'i")
+        self.assertEqual(t.ek("Ankara", "i"), "Ankara'yı")  # "i" belirtme ekidir
+
     def test_ozel_adlarda_yumusama_yazilmaz(self):
         self.assertEqual(t.ek("Mehmet", "e"), "Mehmet'e")
         self.assertEqual(t.ek("Sinop", "i"), "Sinop'u")

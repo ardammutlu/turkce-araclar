@@ -94,7 +94,14 @@ Rakamla yazılan sıra sayıları da kesmeyle ek alır:
 ["1'inci", "2'nci", "3'üncü", "6'ncı", "10'uncu", "40'ıncı"]
 ```
 
-Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le"`, `"ler"`) ya da adıyla (`"bulunma"`, `"yönelme"`, `"belirtme"`, `"ilgi"`, `"ayrılma"`, `"vasıta"`, `"çoğul"`, `"sıra"`) verilebilir.
+Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le"`, `"ler"`, `"si"`) ya da adıyla (`"bulunma"`, `"yönelme"`, `"belirtme"`, `"ilgi"`, `"ayrılma"`, `"vasıta"`, `"çoğul"`, `"iyelik"`, `"sıra"`) verilebilir. `"i"` belirtme ekidir; iyelik eki (`masası`, `kitabı`) adıyla ya da `"si"` diye istenir:
+
+```pycon
+>>> [ek(sozcuk, "iyelik", kesme=False) for sozcuk in ["masa", "kalem", "kitap", "ağız"]]
+['masası', 'kalemi', 'kitabı', 'ağzı']
+>>> ek("Ankara", "i"), ek("Ankara", "si")
+("Ankara'yı", "Ankara'sı")
+```
 
 Cins adlar `kesme=False` ile ek alır. O zaman ünlüyle başlayan eklerde ünsüz yumuşaması da yapılır. Özel adlarda yumuşama yazıya geçmez (`Mehmet'e`), bu yüzden kesmeli kullanımda uygulanmaz:
 
