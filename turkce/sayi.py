@@ -145,6 +145,26 @@ def sira_sayi(sayi: int) -> str:
     return yazi + dar + "nc" + dar
 
 
+def sira_oku(metin: str) -> int:
+    """'dördüncü' -> 4, 'yüz yirminci' -> 120. sira_sayi'nin tersi; bitişik yazıyı da okur."""
+    if not isinstance(metin, str):
+        raise TypeError(f"metin bekleniyordu: {metin!r}")
+    yazi = kucuk_harf(metin).strip()
+    if len(yazi) < 4 or yazi[-3:-1] != "nc" or yazi[-1] not in "ıiuü":
+        raise ValueError(f"sıra sayısı değil: {metin!r}")
+    govde = yazi[:-3]
+    # 'altı-ncı' ünlüyle biter; 'bir-inci', 'dörd-üncü' araya dar ünlü alır.
+    adaylar = [govde, govde[:-1], govde[:-2] + "t" if govde.endswith("dü") else None]
+    for aday in filter(None, adaylar):
+        try:
+            sayi = sayi_oku(aday)
+        except ValueError:
+            continue
+        if sayi >= 0 and sira_sayi(sayi).replace(" ", "") == yazi.replace(" ", ""):
+            return sayi
+    raise ValueError(f"sıra sayısı okunamadı: {metin!r}")
+
+
 def para_yazi(tutar, bitisik: bool = False) -> str:
     """1250.5 -> 'bin iki yüz elli lira elli kuruş'. Kuruş yarısı yukarı yuvarlanır."""
     if isinstance(tutar, bool):

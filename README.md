@@ -6,7 +6,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 
 - **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
-- **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`.
+- **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz`.
 - **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
@@ -157,6 +157,14 @@ Traceback (most recent call last):
 ValueError: 'bir bin' denmez, 'bin' yazılır: 'bir bin'
 ```
 
+`sira_oku` da sıra sayılarını okur:
+
+```pycon
+>>> from turkce import sira_oku
+>>> sira_oku("dördüncü"), sira_oku("yüz yirminci"), sira_oku("Bininci")
+(4, 120, 1000)
+```
+
 ## Tarih
 
 ```pycon
@@ -217,6 +225,7 @@ Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. N
 ```bash
 turkce sayi 2026                 # iki bin yirmi altı
 turkce oku bin iki yüz otuz dört  # 1234
+turkce oku yüz dördüncü          # 104
 turkce sira 4                    # dördüncü
 turkce para 12,50                # on iki lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)

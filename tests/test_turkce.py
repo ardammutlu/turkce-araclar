@@ -76,6 +76,16 @@ class SayiYazi(unittest.TestCase):
         with self.assertRaises(ValueError):
             t.sira_sayi(-1)
 
+    def test_sira_oku_gidis_donus(self):
+        for n in [*range(0, 250), 1000, 1001, 2026, 4444, 1_000_000, 10**12 + 4]:
+            with self.subTest(n=n):
+                self.assertEqual(t.sira_oku(t.sira_sayi(n)), n)
+        self.assertEqual(t.sira_oku("DÖRDÜNCÜ"), 4)
+        self.assertEqual(t.sira_oku("yüzyirminci"), 120)
+        for yanlis in ["dört", "birnci", "dördinci", "altıncü", "elma", ""]:
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.sira_oku(yanlis)
+
     def test_para(self):
         self.assertEqual(t.para_yazi(1250.5), "bin iki yüz elli lira elli kuruş")
         self.assertEqual(t.para_yazi("0.75"), "yetmiş beş kuruş")
@@ -363,6 +373,7 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("sira", "4"), (0, "dördüncü"))
         self.assertEqual(self.calistir("oku", "bin", "iki", "yüz", "otuz", "dört"), (0, "1234"))
         self.assertEqual(self.calistir("oku", "iki", "elma")[0], 2)
+        self.assertEqual(self.calistir("oku", "yüz", "dördüncü"), (0, "104"))
         self.assertEqual(self.calistir("para", "12,50"), (0, "on iki lira elli kuruş"))
         self.assertEqual(self.calistir("ek", "İstanbul", "de"), (0, "İstanbul'da"))
         self.assertEqual(self.calistir("ek", "ABD", "e", "--kisaltma"), (0, "ABD'ye"))
