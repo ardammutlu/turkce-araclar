@@ -43,6 +43,8 @@ def main(argv=None) -> int:
                       help="harf harf okunan kısaltma (ABD)")
     grup.add_argument("--sozcuk", action="store_const", const=False, dest="kisaltma",
                       help="sözcük gibi okunan kısaltma (NATO)")
+    k.add_argument("--kesmesiz", action="store_true",
+                   help="cins ad: kesme koymaz, ünsüzü yumuşatır (kitap i -> kitabı)")
     for ad, yardim in [("buyuk", "büyük harfe çevirir"), ("kucuk", "küçük harfe çevirir"),
                        ("baslik", "baş harfleri büyütür"), ("slug", "adrese uygun yapar")]:
         k = alt.add_parser(ad, help=yardim)
@@ -73,7 +75,7 @@ def main(argv=None) -> int:
         elif a.komut == "hecele":
             print(" ".join("-".join(hecele(s)) for s in _metin(a).split()))
         elif a.komut == "ek":
-            print(ek(a.sozcuk, a.ek, a.kisaltma))
+            print(ek(a.sozcuk, a.ek, a.kisaltma, kesme=not a.kesmesiz))
         elif a.komut in ("buyuk", "kucuk", "baslik", "slug"):
             islem = {"buyuk": buyuk_harf, "kucuk": kucuk_harf, "baslik": baslik, "slug": slug}
             print(islem[a.komut](_metin(a)))

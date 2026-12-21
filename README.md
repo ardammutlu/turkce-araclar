@@ -96,7 +96,16 @@ Rakamla yazılan sıra sayıları da kesmeyle ek alır:
 
 Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le"`, `"ler"`) ya da adıyla (`"bulunma"`, `"yönelme"`, `"belirtme"`, `"ilgi"`, `"ayrılma"`, `"vasıta"`, `"çoğul"`, `"sıra"`) verilebilir.
 
-**Sınırı:** Özel adlar, sayılar ve kısaltmalar için yazıldı. Cins adlarda ünsüz yumuşaması (`kitap` → `kitabı`) yapılmaz, çünkü bu kurala bağlı değil, sözcüğe bağlıdır (`top` → `topu`).
+Cins adlar `kesme=False` ile ek alır. O zaman ünlüyle başlayan eklerde ünsüz yumuşaması da yapılır. Özel adlarda yumuşama yazıya geçmez (`Mehmet'e`), bu yüzden kesmeli kullanımda uygulanmaz:
+
+```pycon
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["kitap", "ağaç", "çocuk", "renk", "kanat"]]
+['kitabı', 'ağacı', 'çocuğu', 'rengi', 'kanadı']
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["top", "saç", "devlet", "hukuk"]]
+['topu', 'saçı', 'devleti', 'hukuku']
+```
+
+**Sınırı:** Yumuşama kurala değil sözcüğe bağlıdır. Çok heceli sözcüklerde `p`, `ç`, `k` yumuşar, tek hecelilerde ve `t` ile bitenlerde yumuşamaz. Bunun dışında kalan sözcükler (`kap` → `kabı`, `umut` → `umudu`, `merak` → `merakı`) kısa bir listede tutulur. Listede olmayan bir istisnada `yumusama=False` ya da `True` verilebilir.
 
 ## Sayılar
 
@@ -200,6 +209,7 @@ turkce hecele elma Türkiye       # el-ma Tür-ki-ye
 turkce ek İstanbul de            # İstanbul'da
 turkce ek 3 inci                 # 3'üncü
 turkce ek ABD e --kisaltma       # ABD'ye
+turkce ek ağaç i --kesmesiz      # ağacı
 turkce baslik ırmak kıyısı       # Irmak Kıyısı
 turkce slug "Şirin Köy"          # sirin-koy
 turkce sirala isimler.txt        # satırları Türk alfabesine göre dizer
@@ -213,7 +223,7 @@ turkce iban TR33 0006 1005 1978 6457 8413 26
 python -m unittest -v
 ```
 
-Testler sayıları (0'dan kentilyona, yazıdan sayıya gidiş-dönüş dahil), 40'tan fazla sözcük ve sayıya 7 ekin getirilmesini, sıralamayı, doğrulamayı, komut satırını ve bu README'deki örnekleri kapsar. GitHub Actions her gönderimde Python 3.10–3.14 ile çalıştırır.
+Testler sayıları (0'dan kentilyona, yazıdan sayıya gidiş-dönüş dahil), 40'tan fazla sözcük ve sayıya 7 ekin getirilmesini, cins adlarda ünsüz yumuşamasını, sıralamayı, doğrulamayı, komut satırını ve bu README'deki örnekleri kapsar. GitHub Actions her gönderimde Python 3.10–3.14 ile çalıştırır.
 
 ## Lisans
 

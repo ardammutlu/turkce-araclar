@@ -3,6 +3,7 @@
 import re
 
 from .harf import kucuk_harf
+from .hece import hecele
 from .sayi import sayi_yazi
 
 UNLULER = "aeıioöuü"
@@ -24,6 +25,22 @@ INCE_ISTISNALAR = frozenset({
     "alkol", "bilal", "celal", "cemal", "festival", "gol", "hal", "hayal",
     "hilal", "ideal", "kabul", "kemal", "kontrol", "meşgul", "nihal",
     "petrol", "protokol", "rol", "saat", "sembol", "usul",
+})
+
+# Cins adlarda ünsüz yumuşaması (kitap -> kitabı). Çok heceli sözcüklerde p, ç, k
+# kural gereği yumuşar, t ile biten çoğu alıntı (devlet, saat) yumuşamaz; tek heceliler
+# çoğunlukla yumuşamaz (top, at). Kuralın dışında kalanlar aşağıda listelenir.
+_YUMUSAK = {"p": "b", "ç": "c", "t": "d", "k": "ğ"}
+YUMUSAMAYANLAR = frozenset({
+    "ahlak", "evrak", "hukuk", "idrak", "ittifak", "merak", "tebrik",
+})
+YUMUSAYANLAR = frozenset({
+    # tek heceliler
+    "but", "borç", "dip", "dert", "genç", "gök", "harç", "kalp", "kap", "kurt", "renk",
+    "taç", "uç", "yurt",
+    # t ile biten çok heceliler
+    "armut", "damat", "geçit", "kağıt", "kâğıt", "kanat", "kilit", "öğüt", "söğüt",
+    "umut", "yiğit", "yoğurt",
 })
 
 EKLER = {
@@ -60,13 +77,28 @@ def okunus(sozcuk: str, kisaltma: bool | None = None) -> str:
     return "".join(harfler)
 
 
-def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True) -> str:
+def _yumusat(sozcuk: str) -> str:
+    """Ünlüyle başlayan ek almadan önce sözcük sonundaki p, ç, t, k ünsüzünü yumuşatır."""
+    son_sozcuk = kucuk_harf(sozcuk.split()[-1])
+    son = sozcuk[-1]
+    if son not in _YUMUSAK or son_sozcuk in YUMUSAMAYANLAR:
+        return sozcuk
+    if son_sozcuk not in YUMUSAYANLAR:
+        if son == "t" or len(hecele(son_sozcuk)) < 2:
+            return sozcuk
+    yeni = "g" if son == "k" and sozcuk[-2:-1] == "n" else _YUMUSAK[son]  # renk -> rengi
+    return sozcuk[:-1] + yeni
+
+
+def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
+       yumusama: bool | None = None) -> str:
     """Sözcüğe hal ekini getirir: ek('İstanbul', 'de') -> "İstanbul'da".
 
     tur bir ekin yazılışı ('de', 'e', 'i', 'in', 'den', 'le', 'ler') ya da adıdır
     ('bulunma', 'yönelme' ...). 'inci' ya da 'sıra', rakamla sıra sayısı yazar
-    (15'inci). Özel adlar, sayılar ve kısaltmalar içindir: cins
-    adlardaki ünsüz yumuşaması (kitap -> kitabı) yapılmaz.
+    (15'inci). kesme=False ile cins adlara da ek getirir; o zaman ünlüyle başlayan
+    eklerde ünsüz yumuşaması yapılır (kitap -> kitabı, ağaç -> ağaca). Özel adlarda
+    yumuşama yazıya yansımaz (Mehmet'e). yumusama=True/False bu seçimi zorlar.
     """
     ad = _EK_ADI.get(kucuk_harf(tur).strip())
     if ad is None:
@@ -92,4 +124,9 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True) 
         "sıra": ("" if unluyle_biter else dar) + "nc" + dar,  # 2'nci, 3'üncü
     }
     son_ek = (kaynastirma if unluyle_biter else "") + ekler[ad]
-    return sozcuk.strip() + ("'" if kesme else "") + son_ek
+    govde = sozcuk.strip()
+    if yumusama is None:
+        yumusama = not kesme and not govde.isupper()
+    if yumusama and son_ek[0] in UNLULER:
+        govde = _yumusat(govde)
+    return govde + ("'" if kesme else "") + son_ek

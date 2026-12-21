@@ -176,6 +176,36 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("masa", "de", kesme=False), "masada")
         self.assertEqual(t.ek("saat", "e", kesme=False), "saate")
 
+    def test_cins_adlarda_unsuz_yumusamasi(self):
+        beklenen = {
+            "kitap": "kitapta kitaba kitabı kitabın kitapla",
+            "ağaç": "ağaçta ağaca ağacı ağacın ağaçla",
+            "ekmek": "ekmekte ekmeğe ekmeği ekmeğin ekmekle",
+            "çocuk": "çocukta çocuğa çocuğu çocuğun çocukla",
+            "renk": "renkte renge rengi rengin renkle",
+            "kanat": "kanatta kanada kanadı kanadın kanatla",
+            "kap": "kapta kaba kabı kabın kapla",
+            "gök": "gökte göğe göğü göğün gökle",
+            # yumuşamayanlar: tek heceliler, t ile biten alıntılar, istisnalar
+            "top": "topta topa topu topun topla",
+            "saç": "saçta saça saçı saçın saçla",
+            "devlet": "devlette devlete devleti devletin devletle",
+            "saat": "saatte saate saati saatin saatle",
+            "hukuk": "hukukta hukuka hukuku hukukun hukukla",
+            "masa": "masada masaya masayı masanın masayla",
+        }
+        for sozcuk, sonuclar in beklenen.items():
+            for tur, sonuc in zip(("de", "e", "i", "in", "le"), sonuclar.split()):
+                with self.subTest(sozcuk=sozcuk, tur=tur):
+                    self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
+        self.assertEqual(t.ek("Ali'nin kitap", "i", kesme=False), "Ali'nin kitabı")
+
+    def test_ozel_adlarda_yumusama_yazilmaz(self):
+        self.assertEqual(t.ek("Mehmet", "e"), "Mehmet'e")
+        self.assertEqual(t.ek("Sinop", "i"), "Sinop'u")
+        self.assertEqual(t.ek("Mehmet", "e", kesme=False, yumusama=False), "Mehmete")
+        self.assertEqual(t.ek("kitap", "i", kesme=False, yumusama=False), "kitapı")
+
     def test_okunus(self):
         self.assertEqual(t.okunus("2023"), "iki bin yirmi üç")
         self.assertEqual(t.okunus("TDK"), "ke")
@@ -307,6 +337,7 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("para", "12,50"), (0, "on iki lira elli kuruş"))
         self.assertEqual(self.calistir("ek", "İstanbul", "de"), (0, "İstanbul'da"))
         self.assertEqual(self.calistir("ek", "ABD", "e", "--kisaltma"), (0, "ABD'ye"))
+        self.assertEqual(self.calistir("ek", "ağaç", "i", "--kesmesiz"), (0, "ağacı"))
         self.assertEqual(self.calistir("baslik", "ırmak", "kıyısı"), (0, "Irmak Kıyısı"))
         self.assertEqual(self.calistir("slug", "Şirin Köy"), (0, "sirin-koy"))
         self.assertEqual(self.calistir("tckn", "10000000146"), (0, "geçerli"))
