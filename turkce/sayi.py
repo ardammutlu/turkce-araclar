@@ -1,5 +1,6 @@
 """Sayıları Türkçe yazıya çevirme."""
 
+import re
 from decimal import ROUND_HALF_UP, Decimal
 
 from .harf import kucuk_harf
@@ -165,11 +166,30 @@ def sira_oku(metin: str) -> int:
     raise ValueError(f"sıra sayısı okunamadı: {metin!r}")
 
 
-def para_yazi(tutar, bitisik: bool = False) -> str:
-    """1250.5 -> 'bin iki yüz elli lira elli kuruş'. Kuruş yarısı yukarı yuvarlanır."""
+_BINLIK = re.compile(r"[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?")
+
+
+def _tutar(tutar) -> Decimal:
+    """Tutarı Decimal'e çevirir; metinlerde Türkçe yazımı (1.250,50) da tanır."""
     if isinstance(tutar, bool):
         raise TypeError("tutar sayı olmalı")
-    deger = Decimal(str(tutar)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    metin = str(tutar).strip()
+    if isinstance(tutar, str):
+        if _BINLIK.fullmatch(metin):  # 1.250 -> 1250: üçlü gruplarda nokta binlik ayırır
+            metin = metin.replace(".", "")
+        if re.fullmatch(r"[+-]?\d+,\d+", metin):
+            metin = metin.replace(",", ".")
+        if not re.fullmatch(r"[+-]?(\d+(\.\d*)?|\.\d+)", metin):
+            raise ValueError(f"tutar okunamadı: {tutar!r}")
+    return Decimal(metin)
+
+
+def para_yazi(tutar, bitisik: bool = False) -> str:
+    """1250.5 -> 'bin iki yüz elli lira elli kuruş'. Kuruş yarısı yukarı yuvarlanır.
+
+    Metin verilirse Türkçe yazım da okunur: '1.250,50', '12,5', '1.250' (bin iki yüz elli).
+    """
+    deger = _tutar(tutar).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     lira, kurus = divmod(int(abs(deger) * 100), 100)
     parcalar = ["eksi"] if deger < 0 else []
     if lira or not kurus:

@@ -139,7 +139,11 @@ Son hecesindeki ünlüyü düşüren sözcükler de bilinir (ünlü düşmesi). 
 'bin iki yüz elli lira elli kuruş'
 >>> para_yazi("0.75")
 'yetmiş beş kuruş'
+>>> para_yazi("1.250,50"), para_yazi("1.250")
+('bin iki yüz elli lira elli kuruş', 'bin iki yüz elli lira')
 ```
+
+Metin olarak verilen tutarda Türkçe yazım tanınır: virgül kuruşu, üçlü gruplardaki nokta binlikleri ayırır.
 
 `para_yazi` kuruşu yarısı yukarı yuvarlar ve kayan nokta hatasına düşmemek için `Decimal` kullanır.
 
@@ -227,7 +231,7 @@ turkce sayi 2026                 # iki bin yirmi altı
 turkce oku bin iki yüz otuz dört  # 1234
 turkce oku yüz dördüncü          # 104
 turkce sira 4                    # dördüncü
-turkce para 12,50                # on iki lira elli kuruş
+turkce para 1.250,50             # bin iki yüz elli lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)
 turkce saat 14:30                # on dört otuz
 turkce hecele elma Türkiye       # el-ma Tür-ki-ye

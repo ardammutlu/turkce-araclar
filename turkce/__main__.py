@@ -69,7 +69,7 @@ def main(argv=None) -> int:
         elif a.komut == "sira":
             print(sira_sayi(a.sayi))
         elif a.komut == "para":
-            print(para_yazi(a.tutar.replace(",", "."), a.bitisik))
+            print(para_yazi(a.tutar, a.bitisik))
         elif a.komut == "tarih":
             print(tarih_yazi(a.tarih or date.today(), uzun=a.uzun))
         elif a.komut == "saat":

@@ -95,6 +95,22 @@ class SayiYazi(unittest.TestCase):
         self.assertEqual(t.para_yazi(-3.1), "eksi üç lira on kuruş")
         self.assertEqual(t.para_yazi(19.99), "on dokuz lira doksan dokuz kuruş")
 
+    def test_para_turkce_yazim(self):
+        beklenen = {
+            "1.250,50": "bin iki yüz elli lira elli kuruş", "1.250": "bin iki yüz elli lira",
+            "1.000.000": "bir milyon lira", "12,5": "on iki lira elli kuruş",
+            "-1.250,05": "eksi bin iki yüz elli lira beş kuruş",
+            # nokta binlik ayırmıyorsa ondalıktır
+            "12.50": "on iki lira elli kuruş", "1250.5": "bin iki yüz elli lira elli kuruş",
+        }
+        for tutar, yazi in beklenen.items():
+            with self.subTest(tutar=tutar):
+                self.assertEqual(t.para_yazi(tutar), yazi)
+        self.assertEqual(t.para_yazi(1.25), "bir lira yirmi beş kuruş")  # sayıda nokta hep ondalık
+        for yanlis in ("1,250.50", "1.25.000", "12,", "on lira", "", "nan"):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.para_yazi(yanlis)
+
 
 class Ek(unittest.TestCase):
     EKLER = ("de", "den", "e", "i", "in", "le", "ler")
@@ -375,6 +391,7 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("oku", "iki", "elma")[0], 2)
         self.assertEqual(self.calistir("oku", "yüz", "dördüncü"), (0, "104"))
         self.assertEqual(self.calistir("para", "12,50"), (0, "on iki lira elli kuruş"))
+        self.assertEqual(self.calistir("para", "1.250,50"), (0, "bin iki yüz elli lira elli kuruş"))
         self.assertEqual(self.calistir("ek", "İstanbul", "de"), (0, "İstanbul'da"))
         self.assertEqual(self.calistir("ek", "ABD", "e", "--kisaltma"), (0, "ABD'ye"))
         self.assertEqual(self.calistir("ek", "ağaç", "i", "--kesmesiz"), (0, "ağacı"))
