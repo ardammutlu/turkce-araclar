@@ -6,7 +6,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 
 - **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
-- **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`.
+- **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`, `iki lira elli kuruş` → `2.50`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz`.
 - **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
@@ -169,6 +169,14 @@ ValueError: 'bir bin' denmez, 'bin' yazılır: 'bir bin'
 (4, 120, 1000)
 ```
 
+`para_oku` yazıyla yazılmış tutarı kuruşu kuruşuna `Decimal` olarak verir:
+
+```pycon
+>>> from turkce import para_oku
+>>> para_oku("bin iki yüz elli lira elli kuruş"), para_oku("yetmiş beş kuruş")
+(Decimal('1250.50'), Decimal('0.75'))
+```
+
 ## Tarih
 
 ```pycon
@@ -230,6 +238,7 @@ Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. N
 turkce sayi 2026                 # iki bin yirmi altı
 turkce oku bin iki yüz otuz dört  # 1234
 turkce oku yüz dördüncü          # 104
+turkce oku iki lira elli kuruş   # 2,50
 turkce sira 4                    # dördüncü
 turkce para 1.250,50             # bin iki yüz elli lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)

@@ -5,7 +5,7 @@ import sys
 from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
-               kucuk_harf, para_yazi, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
+               kucuk_harf, para_oku, para_yazi, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
                tarih_yazi, tckn_gecerli)
 
 
@@ -21,7 +21,8 @@ def main(argv=None) -> int:
     k = alt.add_parser("sayi", help="sayıyı yazıya çevirir")
     k.add_argument("sayi", type=int)
     k.add_argument("--bitisik", action="store_true", help="boşluksuz yaz")
-    k = alt.add_parser("oku", help="yazıyla sayıyı rakama çevirir: bin iki yüz -> 1200, dördüncü -> 4")
+    k = alt.add_parser("oku", help="yazıyla sayıyı rakama çevirir: bin iki yüz -> 1200, dördüncü -> 4, "
+                                   "iki lira elli kuruş -> 2,50")
     k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("sira", help="sıra sayısı: 3 -> üçüncü")
     k.add_argument("sayi", type=int)
@@ -64,8 +65,11 @@ def main(argv=None) -> int:
             print(sayi_yazi(a.sayi, a.bitisik))
         elif a.komut == "oku":
             metin = _metin(a)
-            sira = kucuk_harf(metin).rstrip()[-3:-1] == "nc"
-            print(sira_oku(metin) if sira else sayi_oku(metin))
+            kucuk = kucuk_harf(metin).rstrip()
+            if kucuk.endswith(("lira", "kuruş")):
+                print(str(para_oku(metin)).replace(".", ","))
+            else:
+                print(sira_oku(metin) if kucuk[-3:-1] == "nc" else sayi_oku(metin))
         elif a.komut == "sira":
             print(sira_sayi(a.sayi))
         elif a.komut == "para":

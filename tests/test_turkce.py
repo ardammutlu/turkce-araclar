@@ -5,6 +5,7 @@ import pathlib
 import re
 import unittest
 from datetime import date, datetime
+from decimal import Decimal
 
 import turkce as t
 from turkce.__main__ import main
@@ -110,6 +111,24 @@ class SayiYazi(unittest.TestCase):
         for yanlis in ("1,250.50", "1.25.000", "12,", "on lira", "", "nan"):
             with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
                 t.para_yazi(yanlis)
+
+    def test_para_oku_gidis_donus(self):
+        for kurus in [*range(-250, 1200), 125_050, 100_000, 10 ** 11 + 1, 10 ** 20 + 99]:
+            tutar = Decimal(kurus) / 100
+            for bitisik in (False, True):
+                with self.subTest(tutar=tutar, bitisik=bitisik):
+                    self.assertEqual(t.para_oku(t.para_yazi(tutar, bitisik)), tutar)
+
+    def test_para_oku_yazim(self):
+        self.assertEqual(str(t.para_oku("İKİ LİRA ELLİ KURUŞ")), "2.50")
+        self.assertEqual(str(t.para_oku("beş lira")), "5.00")
+        for yanlis in ("", "lira", "kuruş", "beş", "elma lira", "yüz kuruş", "eksi sıfır lira",
+                       "beş kuruş iki lira", "eksi eksi beş lira", "iki lira eksi beş kuruş",
+                       "iki lira üç lira"):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.para_oku(yanlis)
+        with self.assertRaises(TypeError):
+            t.para_oku(5)
 
 
 class Ek(unittest.TestCase):
@@ -390,6 +409,7 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("oku", "bin", "iki", "yüz", "otuz", "dört"), (0, "1234"))
         self.assertEqual(self.calistir("oku", "iki", "elma")[0], 2)
         self.assertEqual(self.calistir("oku", "yüz", "dördüncü"), (0, "104"))
+        self.assertEqual(self.calistir("oku", "iki", "lira", "elli", "kuruş"), (0, "2,50"))
         self.assertEqual(self.calistir("para", "12,50"), (0, "on iki lira elli kuruş"))
         self.assertEqual(self.calistir("para", "1.250,50"), (0, "bin iki yüz elli lira elli kuruş"))
         self.assertEqual(self.calistir("ek", "İstanbul", "de"), (0, "İstanbul'da"))

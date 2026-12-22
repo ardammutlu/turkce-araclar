@@ -197,3 +197,22 @@ def para_yazi(tutar, bitisik: bool = False) -> str:
     if kurus:
         parcalar += [sayi_yazi(kurus, bitisik), "kuruş"]
     return " ".join(parcalar)
+
+
+_PARA = re.compile(r"(eksi\s+)?(?:(\S.*?)\s*lira)?\s*(?:(\S.*?)\s*kuruş)?")
+
+
+def para_oku(metin: str) -> Decimal:
+    """'bin iki yüz elli lira elli kuruş' -> Decimal('1250.50'). para_yazi'nin tersi."""
+    if not isinstance(metin, str):
+        raise TypeError(f"metin bekleniyordu: {metin!r}")
+    m = _PARA.fullmatch(kucuk_harf(metin).strip())
+    if not m or not (m[2] or m[3]):
+        raise ValueError(f"tutar okunamadı: {metin!r}")
+    lira, kurus = (sayi_oku(parca) if parca else 0 for parca in (m[2], m[3]))
+    if lira < 0 or not 0 <= kurus < 100:
+        raise ValueError(f"tutar okunamadı: {metin!r}")
+    toplam = Decimal(lira * 100 + kurus).scaleb(-2)
+    if m[1] and not toplam:
+        raise ValueError(f"'eksi sıfır' denmez: {metin!r}")
+    return -toplam if m[1] else toplam
