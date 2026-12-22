@@ -36,7 +36,7 @@ YUMUSAMAYANLAR = frozenset({
 })
 YUMUSAYANLAR = frozenset({
     # tek heceliler
-    "but", "borç", "dip", "dert", "genç", "gök", "harç", "kalp", "kap", "kurt", "renk",
+    "but", "borç", "dip", "dert", "dört", "genç", "gök", "harç", "kalp", "kap", "kurt", "renk",
     "taç", "uç", "yurt",
     # t ile biten çok heceliler
     "armut", "damat", "geçit", "kağıt", "kâğıt", "kanat", "kilit", "öğüt", "söğüt",

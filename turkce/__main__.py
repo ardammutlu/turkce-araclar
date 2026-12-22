@@ -34,6 +34,8 @@ def main(argv=None) -> int:
     k.add_argument("--uzun", action="store_true", help="sayıları da yazıyla yaz")
     k = alt.add_parser("saat", help="saati yazıya çevirir: 14:30 -> on dört otuz")
     k.add_argument("saat")
+    k.add_argument("--konusma", action="store_true",
+                   help="günlük konuşmadaki gibi: 14:45 -> üçe çeyrek var")
     k = alt.add_parser("hecele", help="sözcükleri hecelerine ayırır")
     k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("ek", help="ek getirir: İstanbul de -> İstanbul'da")
@@ -77,7 +79,7 @@ def main(argv=None) -> int:
         elif a.komut == "tarih":
             print(tarih_yazi(a.tarih or date.today(), uzun=a.uzun))
         elif a.komut == "saat":
-            print(saat_yazi(a.saat))
+            print(saat_yazi(a.saat, a.konusma))
         elif a.komut == "hecele":
             print(" ".join("-".join(hecele(s)) for s in _metin(a).split()))
         elif a.komut == "ek":

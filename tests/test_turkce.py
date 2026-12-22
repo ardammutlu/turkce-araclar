@@ -230,6 +230,7 @@ class Ek(unittest.TestCase):
             "renk": "renkte renge rengi rengin renkle",
             "kanat": "kanatta kanada kanadı kanadın kanatla",
             "kap": "kapta kaba kabı kabın kapla",
+            "dört": "dörtte dörde dördü dördün dörtle",
             "gök": "gökte göğe göğü göğün gökle",
             # yumuşamayanlar: tek heceliler, t ile biten alıntılar, istisnalar
             "top": "topta topa topu topun topla",
@@ -385,6 +386,21 @@ class Saat(unittest.TestCase):
             with self.subTest(saat=saat):
                 self.assertEqual(t.saat_yazi(saat), yazi)
 
+    def test_konusma(self):
+        beklenen = {
+            "14:00": "iki", "14:30": "iki buçuk", "14:45": "üçe çeyrek var",
+            "09:05": "dokuzu beş geçiyor", "15:15": "üçü çeyrek geçiyor",
+            "00:30": "yarım", "12:30": "yarım", "00:00": "on iki", "23:50": "on ikiye on var",
+            "12:40": "bire yirmi var", "16:10": "dördü on geçiyor", "03:55": "dörde beş var",
+            "11:29": "on biri yirmi dokuz geçiyor", "11:31": "on ikiye yirmi dokuz var",
+        }
+        for saat, yazi in beklenen.items():
+            with self.subTest(saat=saat):
+                self.assertEqual(t.saat_yazi(saat, konusma=True), yazi)
+        haller = [t.saat_yazi(f"{s}:20", konusma=True).removesuffix(" yirmi geçiyor") for s in range(1, 13)]
+        self.assertEqual(haller, ["biri", "ikiyi", "üçü", "dördü", "beşi", "altıyı", "yediyi",
+                                  "sekizi", "dokuzu", "onu", "on biri", "on ikiyi"])
+
     def test_time_ve_datetime(self):
         from datetime import time
         self.assertEqual(t.saat_yazi(time(12, 40)), "on iki kırk")
@@ -425,6 +441,7 @@ class Komut(unittest.TestCase):
                          (0, "yirmi dokuz ekim bin dokuz yüz yirmi üç pazartesi"))
         self.assertEqual(self.calistir("tarih")[1], t.tarih_yazi(date.today()))
         self.assertEqual(self.calistir("saat", "14:30"), (0, "on dört otuz"))
+        self.assertEqual(self.calistir("saat", "14:45", "--konusma"), (0, "üçe çeyrek var"))
         self.assertEqual(self.calistir("saat", "25:00")[0], 2)
         self.assertEqual(self.calistir("hecele", "elma", "Türkiye"), (0, "el-ma Tür-ki-ye"))
 

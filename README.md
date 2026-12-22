@@ -8,7 +8,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
 - **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`, `iki lira elli kuruş` → `2.50`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
-- **Saati yazıya çevirme:** `14:30` → `on dört otuz`.
+- **Saati yazıya çevirme:** `14:30` → `on dört otuz` ya da konuşmadaki gibi `iki buçuk`.
 - **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
 - **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
 - **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
@@ -198,6 +198,13 @@ Python'un `strftime("%B")` çağrısı sistemin diline bağlıdır; çoğu sunuc
 ('on dört otuz', 'dokuz sıfır beş', 'yedi')
 ```
 
+`konusma=True` saati günlük konuşmadaki gibi söyler. Bu söyleyiş 12 saatliktir:
+
+```pycon
+>>> [saat_yazi(s, konusma=True) for s in ["14:30", "09:05", "14:45", "16:10"]]
+['iki buçuk', 'dokuzu beş geçiyor', 'üçe çeyrek var', 'dördü on geçiyor']
+```
+
 ## Heceleme
 
 ```pycon
@@ -243,6 +250,7 @@ turkce sira 4                    # dördüncü
 turkce para 1.250,50             # bin iki yüz elli lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)
 turkce saat 14:30                # on dört otuz
+turkce saat 14:45 --konusma      # üçe çeyrek var
 turkce hecele elma Türkiye       # el-ma Tür-ki-ye
 turkce ek İstanbul de            # İstanbul'da
 turkce ek 3 inci                 # 3'üncü
