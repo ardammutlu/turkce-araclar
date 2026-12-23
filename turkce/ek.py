@@ -6,7 +6,8 @@ from .harf import kucuk_harf
 from .hece import hecele
 from .sayi import sayi_yazi
 
-UNLULER = "aeıioöuü"
+UNLULER = "aeıioöuüâîû"
+_SAPKASIZ = str.maketrans("âîû", "aiu")  # ekin uyumunda şapkalı ünlü şapkasızı gibidir
 KALIN = "aıou"
 SERT = "fstkçşhp"  # fıstıkçı şahap
 _INCELT = {"a": "e", "ı": "i", "o": "ö", "u": "ü"}
@@ -23,7 +24,7 @@ HARF_ADLARI = {
 # Son ünlüsü kalın olduğu halde ince ek alan sözcükler (Kemal'e, saate, rolü).
 INCE_ISTISNALAR = frozenset({
     "alkol", "bilal", "celal", "cemal", "festival", "gol", "hal", "hayal",
-    "hilal", "ideal", "kabul", "kemal", "kontrol", "meşgul", "nihal",
+    "hilal", "ideal", "istiklal", "kabul", "kemal", "kontrol", "meşgul", "nihal",
     "petrol", "protokol", "rol", "saat", "sembol", "usul",
 })
 
@@ -121,10 +122,10 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     ad = _EK_ADI.get(kucuk_harf(tur).strip())
     if ad is None:
         raise ValueError(f"bilinmeyen ek: {tur!r}")
-    okunan = okunus(sozcuk, kisaltma)
+    okunan = okunus(sozcuk, kisaltma).translate(_SAPKASIZ)
     unlu = next((h for h in reversed(okunan) if h in UNLULER), "e")
     son_sozcuk = kucuk_harf(sozcuk).split()[-1] if sozcuk.split() else ""
-    if son_sozcuk in INCE_ISTISNALAR:
+    if son_sozcuk.translate(_SAPKASIZ) in INCE_ISTISNALAR:
         unlu = _INCELT.get(unlu, unlu)
     genis = "a" if unlu in KALIN else "e"
     dar = _DAR[unlu]

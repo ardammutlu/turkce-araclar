@@ -263,6 +263,18 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("Ömür", "e"), "Ömür'e")  # özel adda ünlü düşmez
         self.assertEqual(t.ek("kalem", "i", kesme=False), "kalemi")
 
+    def test_sapkali_unluler(self):
+        beklenen = {
+            ("kâr", "i"): "kârı", ("rüzgâr", "i"): "rüzgârı", ("dükkân", "e"): "dükkâna",
+            ("mekân", "de"): "mekânda", ("hâl", "i"): "hâli", ("istiklâl", "in"): "istiklâlin",
+            ("millî", "ler"): "millîler", ("resmî", "e"): "resmîye",
+        }
+        for (sozcuk, tur), sonuc in beklenen.items():
+            with self.subTest(sozcuk=sozcuk, tur=tur):
+                self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
+        self.assertEqual(t.ek("Hakkâri", "e"), "Hakkâri'ye")
+        self.assertEqual(t.ek("KÂR", "in"), "KÂR'ın")  # ünlüsüz kısaltma sanılmaz
+
     def test_iyelik(self):
         beklenen = {"masa": "masası", "kapı": "kapısı", "ütü": "ütüsü", "kalem": "kalemi",
                     "kitap": "kitabı", "çocuk": "çocuğu", "ağız": "ağzı", "renk": "rengi",

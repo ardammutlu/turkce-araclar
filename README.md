@@ -87,6 +87,13 @@ Son ünlüsü kalın olduğu halde ince ek alan sözcükler de bilinir:
 ("Kemal'e", 'saati')
 ```
 
+Şapkalı ünlüler de tanınır:
+
+```pycon
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["rüzgâr", "dükkân", "hâl"]]
+['rüzgârı', 'dükkânı', 'hâli']
+```
+
 Rakamla yazılan sıra sayıları da kesmeyle ek alır:
 
 ```pycon
