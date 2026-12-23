@@ -299,6 +299,13 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("İzmir", "iyelik"), "İzmir'i")
         self.assertEqual(t.ek("Ankara", "i"), "Ankara'yı")  # "i" belirtme ekidir
 
+    def test_su(self):
+        self.assertEqual([t.ek("su", tur, kesme=False) for tur in ("ilgi", "iyelik", "i", "e", "de", "le")],
+                         ["suyun", "suyu", "suyu", "suya", "suda", "suyla"])
+        self.assertEqual(t.ek("içme su", "iyelik", kesme=False), "içme suyu")
+        self.assertEqual(t.ek("akarsu", "in", kesme=False), "akarsuyun")
+        self.assertEqual(t.ek("koşu", "in", kesme=False), "koşunun")  # yalnızca listedekiler
+
     def test_ozel_adlarda_yumusama_yazilmaz(self):
         self.assertEqual(t.ek("Mehmet", "e"), "Mehmet'e")
         self.assertEqual(t.ek("Sinop", "i"), "Sinop'u")

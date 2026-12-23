@@ -51,6 +51,9 @@ UNLU_DUSENLER = frozenset({
     "nehir", "oğul", "omuz", "ömür", "resim", "sabır", "seyir", "şehir", "vakit", "zehir",
 })
 
+# Ünlüyle bittiği halde ilgi ve iyelik ekinde n, s yerine y alan sözcükler (suyun, suyu).
+Y_ALANLAR = frozenset({"su", "akarsu"})
+
 EKLER = {
     "bulunma": ("de", "da", "te", "ta"),
     "ayrılma": ("den", "dan", "ten", "tan"),
@@ -146,6 +149,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     d = "t" if okunan[-1] in SERT else "d"
     kaynastirma = {"yönelme": "y", "belirtme": "y", "vasıta": "y", "ilgi": "n",
                    "iyelik": "s"}.get(ad, "")
+    if not kesme and son_sozcuk in Y_ALANLAR and kaynastirma:
+        kaynastirma = "y"
     ekler = {
         "bulunma": d + genis,
         "ayrılma": d + genis + "n",

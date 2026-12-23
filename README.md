@@ -119,6 +119,13 @@ Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le
 ("Ankara'yı", "Ankara'sı")
 ```
 
+`su` kurala uymaz; ilgi ve iyelik ekinde `n` ve `s` yerine `y` alır:
+
+```pycon
+>>> ek("su", "in", kesme=False), ek("su", "iyelik", kesme=False)
+('suyun', 'suyu')
+```
+
 Cins adlar `kesme=False` ile ek alır. O zaman ünlüyle başlayan eklerde ünsüz yumuşaması da yapılır. Özel adlarda yumuşama yazıya geçmez (`Mehmet'e`), bu yüzden kesmeli kullanımda uygulanmaz:
 
 ```pycon
