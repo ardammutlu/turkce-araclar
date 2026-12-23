@@ -71,6 +71,15 @@ Sayılar okunuşlarının son sözcüğüne göre ek alır (iki bin yirmi **üç
 ("40'a", "1.000.000'u", "3,5'e")
 ```
 
+Sayıyla biten tarih, saat, yüzde ve adlarda ek sondaki sayının okunuşuna uyar:
+
+```pycon
+>>> ek("29 Ekim 1923", "de"), ek("A4", "e"), ek("COVID-19", "in")
+("29 Ekim 1923'te", "A4'e", "COVID-19'un")
+>>> [ek(saat, "de") for saat in ["14:30", "17:00", "09:05"]]
+["14:30'da", "17:00'de", "09:05'te"]
+```
+
 Ünlüsü olmayan kısaltmalar harf harf okunur (TBMM → te-be-me-**me**). Sözcük gibi okunanlar sözcük gibi ek alır. Kural tutmadığında `kisaltma=` ile belirtilir:
 
 ```pycon

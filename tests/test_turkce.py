@@ -185,6 +185,18 @@ class Ek(unittest.TestCase):
             "2,50": "de den ye yi nin yle ler",
         })
 
+    def test_sayiyla_biten_yazilar(self):
+        beklenen = {
+            ("29 Ekim 1923", "de"): "29 Ekim 1923'te", ("16.12.2026", "den"): "16.12.2026'dan",
+            ("%50", "si"): "%50'si", ("%40", "si"): "%40'ı", ("yüzde 6", "si"): "yüzde 6'sı",
+            ("A4", "e"): "A4'e", ("F-16", "ler"): "F-16'lar", ("COVID-19", "in"): "COVID-19'un",
+            ("14:30", "de"): "14:30'da", ("17:00", "de"): "17:00'de", ("09.05", "den"): "09.05'ten",
+            ("00:00", "e"): "00:00'a", ("-3", "e"): "-3'e", ("1.250", "e"): "1.250'ye",
+        }
+        for (yazi, tur), sonuc in beklenen.items():
+            with self.subTest(yazi=yazi, tur=tur):
+                self.assertEqual(t.ek(yazi, tur), sonuc)
+
     def test_kisaltmalar(self):
         self.kontrol({
             "TBMM": "de den ye yi nin yle ler",

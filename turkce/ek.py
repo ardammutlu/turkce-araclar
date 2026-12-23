@@ -65,19 +65,32 @@ EKLER = {
     "sıra": ("inci", "ıncı", "uncu", "üncü", "nci", "ncı", "ncu", "ncü"),
 }
 _EK_ADI = {yazilis: ad for ad, yazilislar in EKLER.items() for yazilis in (ad, *yazilislar)}
-_SAYI = re.compile(r"^-?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$")
+_SAYI = re.compile(r"^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$")
+_SAAT = re.compile(r"^([01]?\d|2[0-3])[:.]([0-5]\d)$")
 
 
-def okunus(sozcuk: str, kisaltma: bool | None = None) -> str:
-    """Ekin uyacağı okunuşu verir: '2023' -> 'yirmi üç', 'TDK' -> 'ke'.
-
-    kisaltma None ise büyük harfli ve ünlüsüz yazılış (TBMM, CHP) harf harf okunur.
-    """
-    sozcuk = sozcuk.strip()
-    m = _SAYI.match(sozcuk)
+def _sayi_okunusu(yazi: str) -> str:
+    """Rakamla biten yazının ekin uyacağı son sayısı: '1.250' -> bin iki yüz elli, '17:00' -> on yedi."""
+    m = _SAYI.match(yazi)
     if m:
         tam, kesir = m.groups()
         return sayi_yazi(int(kesir) if kesir else int(tam.replace(".", "")))
+    m = _SAAT.match(yazi)
+    if m:
+        return sayi_yazi(int(m[2]) or int(m[1]))  # 17:00 "on yedi" diye okunur
+    return sayi_yazi(int(re.search(r"\d+$", yazi)[0]))  # 16.12.2026 -> 2026
+
+
+def okunus(sozcuk: str, kisaltma: bool | None = None) -> str:
+    """Ekin uyacağı okunuşu verir: '2023' -> 'iki bin yirmi üç', 'TDK' -> 'ke'.
+
+    Rakamla biten yazılarda (29 Ekim 1923, %50, 14:30, A4) sondaki sayı okunur.
+    kisaltma None ise büyük harfli ve ünlüsüz yazılış (TBMM, CHP) harf harf okunur.
+    """
+    sozcuk = sozcuk.strip()
+    m = re.search(r"[0-9][0-9.,:]*$", sozcuk)
+    if m and sozcuk[-1].isdecimal():
+        return _sayi_okunusu(m[0])
     harfler = [h for h in kucuk_harf(sozcuk) if h.isalpha()]
     if not harfler:
         raise ValueError(f"okunamayan sözcük: {sozcuk!r}")
