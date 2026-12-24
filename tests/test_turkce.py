@@ -293,6 +293,23 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("Ömür", "e"), "Ömür'e")  # özel adda ünlü düşmez
         self.assertEqual(t.ek("kalem", "i", kesme=False), "kalemi")
 
+    def test_cins_adlarda_unsuz_ikizlesmesi(self):
+        beklenen = {
+            "hak": "hakta hakka hakkı hakkın hakla",
+            "his": "histe hisse hissi hissin hisle",
+            "af": "afta affa affı affın afla",
+            "tıp": "tıpta tıbba tıbbı tıbbın tıpla",
+            "ret": "rette redde reddi reddin retle",
+            "sır": "sırda sırra sırrı sırrın sırla",
+        }
+        for sozcuk, sonuclar in beklenen.items():
+            for tur, sonuc in zip(("de", "e", "i", "in", "le"), sonuclar.split()):
+                with self.subTest(sozcuk=sozcuk, tur=tur):
+                    self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
+        self.assertEqual(t.ek("telif hak", "iyelik", kesme=False), "telif hakkı")
+        self.assertEqual(t.ek("Hak", "e"), "Hak'a")  # kesmeli yazımda ünsüz değişmez
+        self.assertEqual(t.ek("sır", "i", kesme=False, yumusama=False), "sırı")
+
     def test_sapkali_unluler(self):
         beklenen = {
             ("kâr", "i"): "kârı", ("rüzgâr", "i"): "rüzgârı", ("dükkân", "e"): "dükkâna",

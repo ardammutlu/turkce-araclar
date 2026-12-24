@@ -49,6 +49,13 @@ YUMUSAYANLAR = frozenset({
     "umut", "yiğit", "yoğurt",
 })
 
+# Ünlüyle başlayan ek alınca son ünsüzü ikizleşen sözcükler ve o ekten önceki biçimleri
+# (hak -> hakkı). Bazılarında ünsüz ayrıca yumuşar: tıp -> tıbbı, ret -> reddi.
+IKIZLESENLER = {
+    "af": "aff", "had": "hadd", "hak": "hakk", "hat": "hatt", "his": "hiss", "ret": "redd",
+    "sır": "sırr", "tıp": "tıbb", "zan": "zann", "zıt": "zıdd",
+}
+
 # Ünlüyle başlayan ek alınca son hecesindeki ünlüyü düşüren sözcükler (ağız -> ağzı).
 UNLU_DUSENLER = frozenset({
     "ağız", "akıl", "alın", "bağır", "beyin", "boyun", "burun", "böğür", "devir", "fikir",
@@ -110,8 +117,10 @@ def okunus(sozcuk: str, kisaltma: bool | None = None) -> str:
 
 
 def _yumusat(sozcuk: str) -> str:
-    """Ünlüyle başlayan ek almadan önce sözcük sonundaki p, ç, t, k ünsüzünü yumuşatır."""
+    """Ünlüyle başlayan ek almadan önce sondaki p, ç, t, k ünsüzünü yumuşatır ya da ikizleştirir."""
     son_sozcuk = kucuk_harf(sozcuk.split()[-1])
+    if son_sozcuk in IKIZLESENLER:
+        return sozcuk[:-1] + IKIZLESENLER[son_sozcuk][-2:]
     son = sozcuk[-1]
     if son not in _YUMUSAK or son_sozcuk in YUMUSAMAYANLAR:
         return sozcuk
@@ -137,7 +146,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     ('bulunma', 'yönelme' ...). 'inci' ya da 'sıra', rakamla sıra sayısı yazar
     (15'inci). kesme=False ile cins adlara da ek getirir; o zaman ünlüyle başlayan
     eklerde ünsüz yumuşaması (kitap -> kitabı, ağaç -> ağaca) ve bilinen sözcüklerde
-    ünlü düşmesi (ağız -> ağzı, şehir -> şehri) yapılır. Özel adlarda
+    ünlü düşmesi (ağız -> ağzı, şehir -> şehri) ile ünsüz ikizleşmesi (hak -> hakkı)
+    yapılır. Özel adlarda
     yumuşama yazıya yansımaz (Mehmet'e). yumusama=True/False bu seçimi zorlar.
     """
     ad = _EK_ADI.get(kucuk_harf(tur).strip())

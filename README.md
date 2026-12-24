@@ -151,6 +151,15 @@ Son hecesindeki ünlüyü düşüren sözcükler de bilinir (ünlü düşmesi). 
 ('şehirde', 'şehre')
 ```
 
+Bazı sözcüklerde aynı durumda son ünsüz ikizleşir (ünsüz türemesi):
+
+```pycon
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["hak", "his", "af", "tıp", "ret"]]
+['hakkı', 'hissi', 'affı', 'tıbbı', 'reddi']
+>>> ek("hak", "de", kesme=False), ek("telif hak", "iyelik", kesme=False)
+('hakta', 'telif hakkı')
+```
+
 **Sınırı:** Yumuşama kurala değil sözcüğe bağlıdır. Çok heceli sözcüklerde `p`, `ç`, `k` yumuşar, tek hecelilerde ve `t` ile bitenlerde yumuşamaz. Bunun dışında kalan sözcükler (`kap` → `kabı`, `umut` → `umudu`, `merak` → `merakı`) kısa bir listede tutulur. Listede olmayan bir istisnada `yumusama=False` ya da `True` verilebilir.
 
 ## Sayılar
