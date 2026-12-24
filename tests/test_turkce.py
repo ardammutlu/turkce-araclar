@@ -258,6 +258,24 @@ class Ek(unittest.TestCase):
                     self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
         self.assertEqual(t.ek("Ali'nin kitap", "i", kesme=False), "Ali'nin kitabı")
 
+    def test_ince_ek_alan_alintilar(self):
+        beklenen = {
+            "kalp": "kalpte kalbe kalbi kalbin kalple",
+            "harf": "harfte harfe harfi harfin harfle",
+            "dikkat": "dikkatte dikkate dikkati dikkatin dikkatle",
+            "seyahat": "seyahatte seyahate seyahati seyahatin seyahatle",
+            "futbol": "futbolde futbole futbolü futbolün futbolle",
+            "ihtimal": "ihtimalde ihtimale ihtimali ihtimalin ihtimalle",
+            "idrak": "idrakte idrake idraki idrakin idrakle",
+            # benzer bitişli ama kalın kalanlar
+            "sanat": "sanatta sanata sanatı sanatın sanatla",
+            "kanal": "kanalda kanala kanalı kanalın kanalla",
+        }
+        for sozcuk, sonuclar in beklenen.items():
+            for tur, sonuc in zip(("de", "e", "i", "in", "le"), sonuclar.split()):
+                with self.subTest(sozcuk=sozcuk, tur=tur):
+                    self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
+
     def test_cins_adlarda_unlu_dusmesi(self):
         beklenen = {
             "ağız": "ağızda ağza ağzı ağzın ağızla",

@@ -135,6 +135,13 @@ Cins adlar `kesme=False` ile ek alır. O zaman ünlüyle başlayan eklerde üns�
 ['topu', 'saçı', 'devleti', 'hukuku']
 ```
 
+Son ünlüsü kalın olduğu halde ince ek alan yaygın alıntılar bir listeden tanınır:
+
+```pycon
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["kalp", "harf", "dikkat", "seyahat", "futbol"]]
+['kalbi', 'harfi', 'dikkati', 'seyahati', 'futbolü']
+```
+
 Son hecesindeki ünlüyü düşüren sözcükler de bilinir (ünlü düşmesi). Ünsüzle başlayan eklerde ünlü yerinde kalır:
 
 ```pycon

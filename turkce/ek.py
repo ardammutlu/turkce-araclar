@@ -23,9 +23,14 @@ HARF_ADLARI = {
 
 # Son ünlüsü kalın olduğu halde ince ek alan sözcükler (Kemal'e, saate, rolü).
 INCE_ISTISNALAR = frozenset({
-    "alkol", "bilal", "celal", "cemal", "festival", "gol", "hal", "hayal",
-    "hilal", "ideal", "istiklal", "kabul", "kemal", "kontrol", "meşgul", "nihal",
-    "petrol", "protokol", "rol", "saat", "sembol", "usul",
+    "alkol", "bandrol", "basketbol", "bilal", "celal", "cemaat", "cemal", "dikkat", "emsal",
+    "feragat", "festival", "final", "futbol", "general", "gol", "hakikat", "hal", "harf",
+    "harp", "hayal", "hilal", "ideal", "idrak", "ihlal", "ihmal", "ihtimal", "iptal",
+    "istiklal", "istikbal", "istirahat", "işgal", "itaat", "kabahat", "kabul", "kalp",
+    "kanaat", "kemal", "kontrol", "liyakat", "mahsul", "menfaat", "meşgul", "metal", "misal",
+    "moral", "nasihat", "nihal", "normal", "petrol", "protokol", "refakat", "rol", "saat",
+    "sadakat", "sembol", "seyahat", "sıhhat", "sual", "sürat", "şefaat", "şefkat",
+    "terminal", "usul", "voleybol", "ziraat",
 })
 
 # Cins adlarda ünsüz yumuşaması (kitap -> kitabı). Çok heceli sözcüklerde p, ç, k
@@ -37,7 +42,7 @@ YUMUSAMAYANLAR = frozenset({
 })
 YUMUSAYANLAR = frozenset({
     # tek heceliler
-    "but", "borç", "dip", "dert", "dört", "genç", "gök", "harç", "kalp", "kap", "kurt", "renk",
+    "but", "borç", "dip", "dert", "dört", "genç", "gök", "harç", "harp", "kalp", "kap", "kurt", "renk",
     "taç", "uç", "yurt",
     # t ile biten çok heceliler
     "armut", "damat", "geçit", "kağıt", "kâğıt", "kanat", "kilit", "öğüt", "söğüt",
