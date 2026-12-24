@@ -8,6 +8,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
 - **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`, `iki lira elli kuruş` → `2.50`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
+- **Tarihi okuma:** `16 Aralık 2026`, `16.12.2026` ya da yazıyla yazılmışı → `date(2026, 12, 16)`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz` ya da konuşmadaki gibi `iki buçuk`.
 - **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
 - **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
@@ -238,6 +239,20 @@ ValueError: 'bir bin' denmez, 'bin' yazılır: 'bir bin'
 
 Python'un `strftime("%B")` çağrısı sistemin diline bağlıdır; çoğu sunucuda `December` verir.
 
+`tarih_oku` tersini yapar. Takvimde olmayan günü ve tarihle tutmayan gün adını `ValueError` ile reddeder:
+
+```pycon
+>>> from turkce import tarih_oku
+>>> tarih_oku("16 Aralık 2026 Çarşamba")
+datetime.date(2026, 12, 16)
+>>> tarih_oku("yirmi dokuz ekim bin dokuz yüz yirmi üç"), tarih_oku("16.12.2026")
+(datetime.date(1923, 10, 29), datetime.date(2026, 12, 16))
+>>> tarih_oku("16 Aralık 2026 Perşembe")
+Traceback (most recent call last):
+...
+ValueError: 16 Aralık 2026 Çarşamba günüdür: '16 Aralık 2026 Perşembe'
+```
+
 ## Saat
 
 ```pycon
@@ -294,6 +309,7 @@ turkce sayi 2026                 # iki bin yirmi altı
 turkce oku bin iki yüz otuz dört  # 1234
 turkce oku yüz dördüncü          # 104
 turkce oku iki lira elli kuruş   # 2,50
+turkce oku 16 Aralık 2026        # 2026-12-16
 turkce sira 4                    # dördüncü
 turkce para 1.250,50             # bin iki yüz elli lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)

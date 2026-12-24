@@ -445,6 +445,30 @@ class Tarih(unittest.TestCase):
             t.tarih_yazi("2026-12-16")
 
 
+    def test_oku_gidis_donus(self):
+        for sira in range(date(2023, 12, 1).toordinal(), date(2025, 1, 31).toordinal()):
+            gun = date.fromordinal(sira)
+            for secenek in ({}, {"uzun": True}, {"gun_adi": False}, {"uzun": True, "gun_adi": False}):
+                with self.subTest(gun=gun, **secenek):
+                    self.assertEqual(t.tarih_oku(t.tarih_yazi(gun, **secenek)), gun)
+
+    def test_oku_yazim(self):
+        for yazi in ("16.12.2026", "16/12/2026", "16-12-2026", "2026-12-16", " 16  ARALIK 2026 ",
+                     "16.12.2026 Çarşamba", "on altı aralık 2026"):
+            with self.subTest(yazi=yazi):
+                self.assertEqual(t.tarih_oku(yazi), date(2026, 12, 16))
+        self.assertEqual(t.tarih_oku("3.4.2026"), date(2026, 4, 3))  # gün önce yazılır
+
+    def test_oku_hatalar(self):
+        for yanlis in ("", "Çarşamba", "Aralık 2026", "16 Aralık", "16 Aralik 2026", "16.12-2026",
+                       "16.12.26", "29 Şubat 2026", "31.4.2026", "16 Aralık 2026 Perşembe",
+                       "16 Aralık 20261", "0 Ocak 2026"):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.tarih_oku(yanlis)
+        with self.assertRaises(TypeError):
+            t.tarih_oku(date(2026, 12, 16))
+
+
 class Hece(unittest.TestCase):
     def test_ornekler(self):
         beklenen = {
@@ -528,6 +552,9 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("tarih", "2026-12-16"), (0, "16 Aralık 2026 Çarşamba"))
         self.assertEqual(self.calistir("tarih", "1923-10-29", "--uzun"),
                          (0, "yirmi dokuz ekim bin dokuz yüz yirmi üç pazartesi"))
+        self.assertEqual(self.calistir("tarih", "16.12.2026"), (0, "16 Aralık 2026 Çarşamba"))
+        self.assertEqual(self.calistir("oku", "16", "Aralık", "2026"), (0, "2026-12-16"))
+        self.assertEqual(self.calistir("oku", "30", "Şubat", "2026")[0], 2)
         self.assertEqual(self.calistir("tarih")[1], t.tarih_yazi(date.today()))
         self.assertEqual(self.calistir("saat", "14:30"), (0, "on dört otuz"))
         self.assertEqual(self.calistir("saat", "14:45", "--konusma"), (0, "üçe çeyrek var"))

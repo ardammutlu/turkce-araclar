@@ -6,7 +6,8 @@ from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
                kucuk_harf, para_oku, para_yazi, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
-               tarih_yazi, tckn_gecerli)
+               tarih_oku, tarih_yazi, tckn_gecerli)
+from .tarih import AYLAR
 
 
 def _metin(args) -> str:
@@ -22,15 +23,15 @@ def main(argv=None) -> int:
     k.add_argument("sayi", type=int)
     k.add_argument("--bitisik", action="store_true", help="boşluksuz yaz")
     k = alt.add_parser("oku", help="yazıyla sayıyı rakama çevirir: bin iki yüz -> 1200, dördüncü -> 4, "
-                                   "iki lira elli kuruş -> 2,50")
+                                   "iki lira elli kuruş -> 2,50, 16 Aralık 2026 -> 2026-12-16")
     k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("sira", help="sıra sayısı: 3 -> üçüncü")
     k.add_argument("sayi", type=int)
     k = alt.add_parser("para", help="tutarı yazıya çevirir")
     k.add_argument("tutar")
     k.add_argument("--bitisik", action="store_true")
-    k = alt.add_parser("tarih", help="tarihi yazıya çevirir (YYYY-AA-GG, verilmezse bugün)")
-    k.add_argument("tarih", nargs="?", type=date.fromisoformat, default=None)
+    k = alt.add_parser("tarih", help="tarihi yazıya çevirir (2026-12-16 ya da 16.12.2026; verilmezse bugün)")
+    k.add_argument("tarih", nargs="?", type=tarih_oku, default=None)
     k.add_argument("--uzun", action="store_true", help="sayıları da yazıyla yaz")
     k = alt.add_parser("saat", help="saati yazıya çevirir: 14:30 -> on dört otuz")
     k.add_argument("saat")
@@ -72,6 +73,8 @@ def main(argv=None) -> int:
             kucuk = kucuk_harf(metin).rstrip()
             if kucuk.endswith(("lira", "kuruş")):
                 print(str(para_oku(metin)).replace(".", ","))
+            elif any(kucuk_harf(ay) in kucuk.split() for ay in AYLAR):
+                print(tarih_oku(metin).isoformat())
             else:
                 print(sira_oku(metin) if kucuk[-3:-1] == "nc" else sayi_oku(metin))
         elif a.komut == "sira":
