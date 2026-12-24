@@ -66,6 +66,27 @@ UNLU_DUSENLER = frozenset({
 # Ünlüyle bittiği halde ilgi ve iyelik ekinde n, s yerine y alan sözcükler (suyun, suyu).
 Y_ALANLAR = frozenset({"su", "akarsu"})
 
+# İyelik ekiyle biten sözcükler hal ekinden önce n alır: Ağrı Dağı'na, Ege Denizi'nde.
+# Yer ve kurum adlarının son sözcüğü bunlardan biriyse ek kendiliğinden böyle gelir.
+TAMLAMA_SONLARI = frozenset({
+    # yeryüzü
+    "adası", "boğazı", "çayı", "dağı", "dağları", "denizi", "gölü", "ırmağı", "körfezi",
+    "nehri", "ormanı", "ovası", "yarımadası",
+    # yerleşim ve yapılar
+    "barajı", "bulvarı", "caddesi", "camii", "camisi", "çarşısı", "garı", "havalimanı",
+    "istasyonu", "kalesi", "köprüsü", "köyü", "kulesi", "limanı", "mahallesi", "meydanı",
+    "müzesi", "parkı", "sarayı", "sokağı", "stadı", "stadyumu",
+    # kurumlar
+    "bakanlığı", "bankası", "başkanlığı", "belediyesi", "cumhuriyeti", "derneği",
+    "enstitüsü", "fakültesi", "gazetesi", "hastanesi", "kaymakamlığı", "kurulu", "kurumu",
+    "kütüphanesi", "lisesi", "mahkemesi", "meclisi", "merkezi", "müdürlüğü", "okulu",
+    "ortaokulu", "ilkokulu", "partisi", "üniversitesi", "vakfı", "valiliği",
+    # tarih
+    "antlaşması", "bayramı", "kanunu", "savaşı",
+})
+# Bitişik yazılan ama aynı kurala uyan yer adları; "oğlu" ile bitenler ayrıca tanınır.
+BITISIK_TAMLAMALAR = frozenset({"eminönü", "kuşadası", "sarayburnu", "zeytinburnu"})
+
 EKLER = {
     "bulunma": ("de", "da", "te", "ta"),
     "ayrılma": ("den", "dan", "ten", "tan"),
@@ -138,8 +159,18 @@ def _unlu_dusur(sozcuk: str) -> str:
     return sozcuk[:-2] + sozcuk[-1]
 
 
+def _iyelikli(sozcuk: str) -> bool:
+    """Yazı iyelik ekiyle bitiyor mu: 'Van Gölü', 'Beyoğlu'. Tek başına 'Dağı' sayılmaz."""
+    sozcukler = kucuk_harf(sozcuk).split()
+    if not sozcukler:
+        return False
+    son = sozcukler[-1]
+    return (len(sozcukler) > 1 and son in TAMLAMA_SONLARI or son in BITISIK_TAMLAMALAR
+            or son.endswith("oğlu"))
+
+
 def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
-       yumusama: bool | None = None) -> str:
+       yumusama: bool | None = None, iyelikli: bool | None = None) -> str:
     """Sözcüğe hal ekini getirir: ek('İstanbul', 'de') -> "İstanbul'da".
 
     tur bir ekin yazılışı ('de', 'e', 'i', 'in', 'den', 'le', 'ler') ya da adıdır
@@ -149,6 +180,9 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     ünlü düşmesi (ağız -> ağzı, şehir -> şehri) ile ünsüz ikizleşmesi (hak -> hakkı)
     yapılır. Özel adlarda
     yumuşama yazıya yansımaz (Mehmet'e). yumusama=True/False bu seçimi zorlar.
+
+    İyelik ekiyle biten adlar hal ekinden önce n alır (Ağrı Dağı'na). Yaygın yer ve
+    kurum adları tanınır; ötekiler iyelikli=True ile belirtilir: çocuğun kitabı -> kitabına.
     """
     ad = _EK_ADI.get(kucuk_harf(tur).strip())
     if ad is None:
@@ -166,6 +200,10 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
                    "iyelik": "s"}.get(ad, "")
     if not kesme and son_sozcuk in Y_ALANLAR and kaynastirma:
         kaynastirma = "y"
+    if iyelikli is None:
+        iyelikli = _iyelikli(sozcuk)
+    if iyelikli and ad in ("yönelme", "belirtme", "bulunma", "ayrılma"):
+        kaynastirma = "n"
     ekler = {
         "bulunma": d + genis,
         "ayrılma": d + genis + "n",

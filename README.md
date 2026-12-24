@@ -62,6 +62,15 @@ Aynı işler bu kütüphaneyle:
 ["Ankara'ya", "Ankara'yı", "Ankara'nın", "Ankara'dan", "Ankara'yla"]
 ```
 
+Dağ, göl, üniversite, belediye gibi tamlama adları iyelik ekiyle bittiği için araya `n` girer. Yaygın adlar kendiliğinden tanınır, ötekiler `iyelikli=True` ile belirtilir:
+
+```pycon
+>>> ek("Ağrı Dağı", "e"), ek("Ankara Üniversitesi", "de"), ek("Beyoğlu", "den")
+("Ağrı Dağı'na", "Ankara Üniversitesi'nde", "Beyoğlu'ndan")
+>>> ek("çocuğun kitabı", "e", kesme=False, iyelikli=True)
+'çocuğun kitabına'
+```
+
 Sayılar okunuşlarının son sözcüğüne göre ek alır (iki bin yirmi **üç** → `'te`):
 
 ```pycon
@@ -295,6 +304,7 @@ turkce ek İstanbul de            # İstanbul'da
 turkce ek 3 inci                 # 3'üncü
 turkce ek ABD e --kisaltma       # ABD'ye
 turkce ek ağaç i --kesmesiz      # ağacı
+turkce ek "Van Gölü" e           # Van Gölü'ne
 turkce baslik ırmak kıyısı       # Irmak Kıyısı
 turkce slug "Şirin Köy"          # sirin-koy
 turkce sirala isimler.txt        # satırları Türk alfabesine göre dizer

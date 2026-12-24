@@ -334,6 +334,27 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("İzmir", "iyelik"), "İzmir'i")
         self.assertEqual(t.ek("Ankara", "i"), "Ankara'yı")  # "i" belirtme ekidir
 
+    def test_iyelik_ekiyle_biten_adlar(self):
+        self.kontrol({
+            "Ağrı Dağı": "nda ndan na nı nın yla lar",
+            "Van Gölü": "nde nden ne nü nün yle ler",
+            "Ege Denizi": "nde nden ne ni nin yle ler",
+            "Ankara Üniversitesi": "nde nden ne ni nin yle ler",
+            "Türkiye Cumhuriyeti": "nde nden ne ni nin yle ler",
+            "BOĞAZİÇİ KÖPRÜSÜ": "nde nden ne nü nün yle ler",
+            "Beyoğlu": "nda ndan na nu nun yla lar",
+            "Kuşadası": "nda ndan na nı nın yla lar",
+            # ünlüyle bitse de iyelik eki taşımayanlar
+            "Ağrı": "da dan ya yı nın yla lar",
+            "Ordu": "da dan ya yu nun yla lar",
+            "Kasımpaşa Mahalle": "de den ye yi nin yle ler",
+        })
+        self.assertEqual(t.ek("Topkapı", "e", iyelikli=True), "Topkapı'na")
+        self.assertEqual(t.ek("Van Gölü", "e", iyelikli=False), "Van Gölü'ye")
+        self.assertEqual([t.ek("çocuğun kitabı", tur, kesme=False, iyelikli=True) for tur in ("e", "de", "i")],
+                         ["çocuğun kitabına", "çocuğun kitabında", "çocuğun kitabını"])
+        self.assertEqual(t.ek("evleri", "den", kesme=False, iyelikli=True), "evlerinden")
+
     def test_su(self):
         self.assertEqual([t.ek("su", tur, kesme=False) for tur in ("ilgi", "iyelik", "i", "e", "de", "le")],
                          ["suyun", "suyu", "suyu", "suya", "suda", "suyla"])
@@ -497,6 +518,8 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("ek", "İstanbul", "de"), (0, "İstanbul'da"))
         self.assertEqual(self.calistir("ek", "ABD", "e", "--kisaltma"), (0, "ABD'ye"))
         self.assertEqual(self.calistir("ek", "ağaç", "i", "--kesmesiz"), (0, "ağacı"))
+        self.assertEqual(self.calistir("ek", "Van Gölü", "e"), (0, "Van Gölü'ne"))
+        self.assertEqual(self.calistir("ek", "kitabı", "e", "--kesmesiz", "--iyelikli"), (0, "kitabına"))
         self.assertEqual(self.calistir("baslik", "ırmak", "kıyısı"), (0, "Irmak Kıyısı"))
         self.assertEqual(self.calistir("slug", "Şirin Köy"), (0, "sirin-koy"))
         self.assertEqual(self.calistir("tckn", "10000000146"), (0, "geçerli"))
