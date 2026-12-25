@@ -159,6 +159,8 @@ Son hecesindeki ünlüyü düşüren sözcükler de bilinir (ünlü düşmesi). 
 ['ağzı', 'burnu', 'oğlu', 'şehri', 'ismi']
 >>> ek("şehir", "de", kesme=False), ek("şehir", "e", kesme=False)
 ('şehirde', 'şehre')
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["izin", "şekil", "kayıt", "kayıp"]]
+['izni', 'şekli', 'kaydı', 'kaybı']
 ```
 
 Bazı sözcüklerde aynı durumda son ünsüz ikizleşir (ünsüz türemesi):

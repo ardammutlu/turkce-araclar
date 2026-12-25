@@ -58,10 +58,15 @@ IKIZLESENLER = {
 
 # Ünlüyle başlayan ek alınca son hecesindeki ünlüyü düşüren sözcükler (ağız -> ağzı).
 UNLU_DUSENLER = frozenset({
-    "ağız", "akıl", "alın", "bağır", "beyin", "boyun", "burun", "böğür", "devir", "fikir",
-    "gönül", "göğüs", "hüküm", "isim", "kahır", "karın", "keyif", "kısım", "metin", "nakil",
-    "nehir", "oğul", "omuz", "ömür", "resim", "sabır", "seyir", "şehir", "vakit", "zehir",
+    "ağız", "akıl", "akit", "alın", "asıl", "azim", "bağır", "bahis", "beyin", "boyun", "burun",
+    "böğür", "cisim", "devir", "emir", "fasıl", "fetih", "fikir", "gönül", "göğüs", "hacim",
+    "haciz", "hapis", "hüküm", "hüzün", "ilim", "isim", "izin", "kahır", "karın", "kasıt",
+    "kavim", "kayıp", "kayıt", "keşif", "keyif", "kısım", "kutup", "lütuf", "metin", "nabız",
+    "nakil", "nakit", "nehir", "nesil", "nutuk", "oğul", "omuz", "ömür", "rahim", "resim",
+    "sabır", "seyir", "şehir", "şekil", "ufuk", "vakit", "vasıf", "zehir", "zihin", "zulüm",
 })
+# Bunlarda ünlü düşerken son ünsüz de yumuşar: kayıt -> kaydı. Ötekilerde sert kalır: vakit -> vakti.
+UNLU_DUSUP_YUMUSAYANLAR = frozenset({"akit", "kayıp", "kayıt", "kutup", "nakit"})
 
 # Ünlüyle bittiği halde ilgi ve iyelik ekinde n, s yerine y alan sözcükler (suyun, suyu).
 Y_ALANLAR = frozenset({"su", "akarsu"})
@@ -222,5 +227,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     if not kesme and son_ek[0] in UNLULER:
         govde = _unlu_dusur(govde)
     if yumusama and son_ek[0] in UNLULER:
-        govde = _yumusat(govde)
+        if son_sozcuk in UNLU_DUSUP_YUMUSAYANLAR:
+            govde = govde[:-1] + _YUMUSAK[govde[-1]]
+        else:
+            govde = _yumusat(govde)
     return govde + ("'" if kesme else "") + son_ek

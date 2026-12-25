@@ -355,6 +355,19 @@ class Ek(unittest.TestCase):
                          ["çocuğun kitabına", "çocuğun kitabında", "çocuğun kitabını"])
         self.assertEqual(t.ek("evleri", "den", kesme=False, iyelikli=True), "evlerinden")
 
+    def test_unlu_dusmesi_alintilar(self):
+        beklenen = {"izin": "izni izne izinde", "şekil": "şekli şekle şekilde", "emir": "emri emre emirde",
+                    "asıl": "aslı asla asılda", "ufuk": "ufku ufka ufukta", "lütuf": "lütfu lütfa lütufta",
+                    "keşif": "keşfi keşfe keşifte", "hüzün": "hüznü hüzne hüzünde", "vakit": "vakti vakte vakitte",
+                    # ünlü düşerken ünsüz de yumuşar
+                    "kayıt": "kaydı kayda kayıtta", "kayıp": "kaybı kayba kayıpta",
+                    "kutup": "kutbu kutba kutupta", "nakit": "nakdi nakde nakitte", "akit": "akdi akde akitte"}
+        for sozcuk, bicimler in beklenen.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual([t.ek(sozcuk, tur, kesme=False) for tur in ("i", "e", "de")], bicimler.split())
+        self.assertEqual(t.ek("nüfus kayıt", "iyelik", kesme=False), "nüfus kaydı")
+        self.assertEqual(t.ek("kayıt", "i", kesme=False, yumusama=False), "kaytı")
+
     def test_su(self):
         self.assertEqual([t.ek("su", tur, kesme=False) for tur in ("ilgi", "iyelik", "i", "e", "de", "le")],
                          ["suyun", "suyu", "suyu", "suya", "suda", "suyla"])
