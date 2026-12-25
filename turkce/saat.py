@@ -1,9 +1,11 @@
-"""Saatleri Türkçe yazıya çevirme."""
+"""Saatleri Türkçe yazıya çevirme ve Türkçe söylenmiş saati okuma."""
 
 import re
 from datetime import datetime, time
+from functools import lru_cache
 
 from .ek import ek
+from .harf import kucuk_harf
 from .sayi import sayi_yazi
 
 
@@ -42,3 +44,36 @@ def saat_yazi(saat, konusma: bool = False) -> str:
     if d:
         parcalar += ["sıfır", sayi_yazi(d)] if d < 10 else [sayi_yazi(d)]
     return " ".join(parcalar)
+
+
+@lru_cache(maxsize=1)
+def _soylenisler() -> dict:
+    """saat_yazi'nin üretebildiği her söyleniş -> saat. Okuma bu yüzden yazmanın tam tersidir."""
+    # Konuşmadaki saat 1-12 arasıdır: "yarım" 12:30, "bire beş var" 12:55.
+    konusma = {_soyle(s, d): time(s, d) for s in range(1, 13) for d in range(60)}
+    return konusma | {saat_yazi(time(s, d)): time(s, d) for s in range(24) for d in range(60)}
+
+
+def saat_oku(metin: str, ogleden_sonra: bool = False) -> time:
+    """'on dört otuz' -> time(14, 30), 'üçe çeyrek var' -> time(2, 45). saat_yazi'nin tersi.
+
+    'geçe' ve 'kala' biçimlerini, baştaki 'saat' sözcüğünü ve rakamla yazılmışı ('14:30')
+    da okur. Konuşmadaki söyleyiş sabahı akşamdan ayırmaz; ogleden_sonra=True, 12'den
+    küçük saatleri öğleden sonraya taşır: 'üçe çeyrek var' -> time(14, 45).
+    """
+    if not isinstance(metin, str):
+        raise TypeError(f"metin bekleniyordu: {metin!r}")
+    sozcukler = kucuk_harf(metin).split()
+    if sozcukler[:1] == ["saat"]:
+        sozcukler = sozcukler[1:]
+    if sozcukler:
+        sozcukler[-1] = {"geçe": "geçiyor", "kala": "var"}.get(sozcukler[-1], sozcukler[-1])
+    yazi = " ".join(sozcukler)
+    if re.fullmatch(r"[0-9]{1,2}[:.][0-9]{2}", yazi):
+        yazi = saat_yazi(yazi)
+    saat = _soylenisler().get(yazi)
+    if saat is None:
+        raise ValueError(f"saat okunamadı: {metin!r}")
+    if ogleden_sonra and saat.hour < 12:
+        saat = saat.replace(hour=saat.hour + 12)
+    return saat

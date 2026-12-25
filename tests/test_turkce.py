@@ -535,6 +535,34 @@ class Saat(unittest.TestCase):
             with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
                 t.saat_yazi(yanlis)
 
+    def test_oku_gidis_donus(self):
+        from datetime import time
+        for s in range(24):
+            for d in range(60):
+                saat = time(s, d)
+                self.assertEqual(t.saat_oku(t.saat_yazi(saat)), saat)
+                soylenis = t.saat_yazi(saat, konusma=True)
+                self.assertEqual(t.saat_oku(soylenis), time(s % 12 or 12, d))
+                if s >= 12:
+                    self.assertEqual(t.saat_oku(soylenis, ogleden_sonra=True), saat)
+
+    def test_oku_yazim(self):
+        from datetime import time
+        for yazi, saat in {" Saat ON DÖRT  otuz ": time(14, 30), "14:30": time(14, 30), "8.05": time(8, 5),
+                           "üçe çeyrek kala": time(2, 45), "dokuzu beş geçe": time(9, 5),
+                           "yarım": time(12, 30), "bire yirmi var": time(12, 40)}.items():
+            with self.subTest(yazi=yazi):
+                self.assertEqual(t.saat_oku(yazi), saat)
+        self.assertEqual(t.saat_oku("on dört otuz", ogleden_sonra=True), time(14, 30))
+
+    def test_oku_hatalar(self):
+        for yanlis in ("", "saat", "yirmi dört", "24:00", "12:60", "üçe var", "üçü çeyrek var",
+                       "on dört buçuk", "dokuz beş", "elma"):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.saat_oku(yanlis)
+        with self.assertRaises(TypeError):
+            t.saat_oku(1430)
+
 
 class Komut(unittest.TestCase):
     def calistir(self, *argv):
@@ -568,6 +596,8 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("tarih", "16.12.2026"), (0, "16 Aralık 2026 Çarşamba"))
         self.assertEqual(self.calistir("oku", "16", "Aralık", "2026"), (0, "2026-12-16"))
         self.assertEqual(self.calistir("oku", "30", "Şubat", "2026")[0], 2)
+        self.assertEqual(self.calistir("oku", "üçe", "çeyrek", "var"), (0, "02:45"))
+        self.assertEqual(self.calistir("oku", "saat", "on", "dört", "otuz"), (0, "14:30"))
         self.assertEqual(self.calistir("tarih")[1], t.tarih_yazi(date.today()))
         self.assertEqual(self.calistir("saat", "14:30"), (0, "on dört otuz"))
         self.assertEqual(self.calistir("saat", "14:45", "--konusma"), (0, "üçe çeyrek var"))

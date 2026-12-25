@@ -10,6 +10,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
 - **Tarihi okuma:** `16 Aralık 2026`, `16.12.2026` ya da yazıyla yazılmışı → `date(2026, 12, 16)`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz` ya da konuşmadaki gibi `iki buçuk`.
+- **Saati okuma:** `on dört otuz` → `time(14, 30)`, `üçe çeyrek var` → `time(2, 45)`.
 - **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
 - **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
 - **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
@@ -270,6 +271,16 @@ ValueError: 16 Aralık 2026 Çarşamba günüdür: '16 Aralık 2026 Perşembe'
 ['iki buçuk', 'dokuzu beş geçiyor', 'üçe çeyrek var', 'dördü on geçiyor']
 ```
 
+`saat_oku` ikisinin de tersini yapar. Konuşmadaki söyleyiş sabahı akşamdan ayırmadığı için öğleden sonrası ayrıca belirtilir:
+
+```pycon
+>>> from turkce import saat_oku
+>>> saat_oku("on dört otuz"), saat_oku("üçe çeyrek var")
+(datetime.time(14, 30), datetime.time(2, 45))
+>>> saat_oku("iki buçuk", ogleden_sonra=True), saat_oku("saat dokuzu beş geçe")
+(datetime.time(14, 30), datetime.time(9, 5))
+```
+
 ## Heceleme
 
 ```pycon
@@ -312,6 +323,7 @@ turkce oku bin iki yüz otuz dört  # 1234
 turkce oku yüz dördüncü          # 104
 turkce oku iki lira elli kuruş   # 2,50
 turkce oku 16 Aralık 2026        # 2026-12-16
+turkce oku üçe çeyrek var        # 02:45
 turkce sira 4                    # dördüncü
 turkce para 1.250,50             # bin iki yüz elli lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)

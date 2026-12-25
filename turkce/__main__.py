@@ -5,7 +5,7 @@ import sys
 from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
-               kucuk_harf, para_oku, para_yazi, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
+               kucuk_harf, para_oku, para_yazi, saat_oku, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
                tarih_oku, tarih_yazi, tckn_gecerli)
 from .tarih import AYLAR
 
@@ -23,7 +23,7 @@ def main(argv=None) -> int:
     k.add_argument("sayi", type=int)
     k.add_argument("--bitisik", action="store_true", help="boşluksuz yaz")
     k = alt.add_parser("oku", help="yazıyla sayıyı rakama çevirir: bin iki yüz -> 1200, dördüncü -> 4, "
-                                   "iki lira elli kuruş -> 2,50, 16 Aralık 2026 -> 2026-12-16")
+                                   "iki lira elli kuruş -> 2,50, 16 Aralık 2026 -> 2026-12-16, üçe çeyrek var -> 02:45")
     k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("sira", help="sıra sayısı: 3 -> üçüncü")
     k.add_argument("sayi", type=int)
@@ -75,6 +75,8 @@ def main(argv=None) -> int:
                 print(str(para_oku(metin)).replace(".", ","))
             elif any(kucuk_harf(ay) in kucuk.split() for ay in AYLAR):
                 print(tarih_oku(metin).isoformat())
+            elif kucuk.split()[:1] == ["saat"] or kucuk.endswith((" var", " geçiyor", " geçe", " kala")):
+                print(saat_oku(metin).strftime("%H:%M"))
             else:
                 print(sira_oku(metin) if kucuk[-3:-1] == "nc" else sayi_oku(metin))
         elif a.komut == "sira":
