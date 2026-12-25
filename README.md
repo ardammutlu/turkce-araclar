@@ -5,7 +5,7 @@
 Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için bağımlılığı olmayan küçük bir kütüphane ve komut satırı aracı.
 
 - **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
-- **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`) ve tutarlar (`on iki lira elli kuruş`).
+- **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`), üleştirme sayıları (`dörder`) ve tutarlar (`on iki lira elli kuruş`).
 - **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`, `iki lira elli kuruş` → `2.50`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
 - **Tarihi okuma:** `16 Aralık 2026`, `16.12.2026` ya da yazıyla yazılmışı → `date(2026, 12, 16)`.
@@ -197,6 +197,14 @@ Bazı sözcüklerde aynı durumda son ünsüz ikizleşir (ünsüz türemesi):
 
 Metin olarak verilen tutarda Türkçe yazım tanınır: virgül kuruşu, üçlü gruplardaki nokta binlikleri ayırır.
 
+`ulestirme_sayi` "kişi başı kaçar" sorusuna yanıt verir. Bin ve üstü basamaklarda eki basamağın önündeki sayı alır:
+
+```pycon
+>>> from turkce import ulestirme_sayi
+>>> [ulestirme_sayi(n) for n in [1, 2, 4, 6, 150, 1000, 2000]]
+['birer', 'ikişer', 'dörder', 'altışar', 'yüz ellişer', 'biner', 'ikişer bin']
+```
+
 `para_yazi` kuruşu yarısı yukarı yuvarlar ve kayan nokta hatasına düşmemek için `Decimal` kullanır.
 
 `sayi_oku` tersini yapar: yazıyla yazılmış sayıyı rakama çevirir. Büyük harfli ve bitişik yazılanları da okur, sırası bozuk ya da Türkçede söylenmeyen biçimleri (`bir bin`, `on yüz`) `ValueError` ile reddeder:
@@ -325,6 +333,7 @@ turkce oku iki lira elli kuruş   # 2,50
 turkce oku 16 Aralık 2026        # 2026-12-16
 turkce oku üçe çeyrek var        # 02:45
 turkce sira 4                    # dördüncü
+turkce ulestir 6                 # altışar
 turkce para 1.250,50             # bin iki yüz elli lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)
 turkce saat 14:30                # on dört otuz

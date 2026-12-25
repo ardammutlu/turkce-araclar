@@ -4,7 +4,7 @@ from .dogrula import iban_bicimle, iban_gecerli, tckn_gecerli
 from .ek import ek, okunus
 from .hece import hecele
 from .harf import baslik, buyuk_harf, kucuk_harf, sira_anahtari, sirala, slug
-from .sayi import para_oku, para_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi
+from .sayi import para_oku, para_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, ulestirme_sayi
 from .saat import saat_oku, saat_yazi
 from .tarih import tarih_oku, tarih_yazi
 
@@ -12,5 +12,5 @@ __version__ = "1.0.0"
 __all__ = [
     "baslik", "buyuk_harf", "ek", "hecele", "iban_bicimle", "iban_gecerli", "kucuk_harf",
     "okunus", "para_oku", "para_yazi", "saat_oku", "saat_yazi", "sayi_oku", "sayi_yazi", "sira_anahtari", "sira_oku", "sira_sayi", "sirala",
-    "slug", "tarih_oku", "tarih_yazi", "tckn_gecerli",
+    "slug", "tarih_oku", "tarih_yazi", "tckn_gecerli", "ulestirme_sayi",
 ]

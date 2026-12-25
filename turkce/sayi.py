@@ -146,6 +146,28 @@ def sira_sayi(sayi: int) -> str:
     return yazi + dar + "nc" + dar
 
 
+def ulestirme_sayi(sayi: int) -> str:
+    """3 -> 'üçer', 6 -> 'altışar', 150 -> 'yüz ellişer' (birer, ikişer...).
+
+    Bin, milyon gibi bir basamakla biten sayıda eki basamağın önündeki sayı alır:
+    2000 -> 'ikişer bin', 5_000_000 -> 'beşer milyon'. Bin tek başına 'biner' olur.
+    """
+    sayi = _tam_sayi(sayi)
+    if sayi < 1:
+        raise ValueError("üleştirme sayısı en az bir olmalı")
+    sozcukler = sayi_yazi(sayi).split()
+    yer = len(sozcukler) - 1
+    if yer and sozcukler[yer] in _BASAMAKLAR and sozcukler[yer - 1] not in _BASAMAKLAR:
+        yer -= 1
+    yazi = sozcukler[yer]
+    if yazi == "dört":
+        yazi = "dörd"  # dört -> dörder
+    son_unlu = next(h for h in reversed(yazi) if h in _UNLULER)
+    ek = "ar" if son_unlu in "aıou" else "er"
+    sozcukler[yer] = yazi + ("ş" if yazi[-1] in _UNLULER else "") + ek
+    return " ".join(sozcukler)
+
+
 def sira_oku(metin: str) -> int:
     """'dördüncü' -> 4, 'yüz yirminci' -> 120. sira_sayi'nin tersi; bitişik yazıyı da okur."""
     if not isinstance(metin, str):

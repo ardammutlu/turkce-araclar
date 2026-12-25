@@ -6,7 +6,7 @@ from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
                kucuk_harf, para_oku, para_yazi, saat_oku, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
-               tarih_oku, tarih_yazi, tckn_gecerli)
+               tarih_oku, tarih_yazi, tckn_gecerli, ulestirme_sayi)
 from .tarih import AYLAR
 
 
@@ -26,6 +26,8 @@ def main(argv=None) -> int:
                                    "iki lira elli kuruş -> 2,50, 16 Aralık 2026 -> 2026-12-16, üçe çeyrek var -> 02:45")
     k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("sira", help="sıra sayısı: 3 -> üçüncü")
+    k.add_argument("sayi", type=int)
+    k = alt.add_parser("ulestir", help="üleştirme sayısı: 3 -> üçer, 6 -> altışar")
     k.add_argument("sayi", type=int)
     k = alt.add_parser("para", help="tutarı yazıya çevirir")
     k.add_argument("tutar")
@@ -81,6 +83,8 @@ def main(argv=None) -> int:
                 print(sira_oku(metin) if kucuk[-3:-1] == "nc" else sayi_oku(metin))
         elif a.komut == "sira":
             print(sira_sayi(a.sayi))
+        elif a.komut == "ulestir":
+            print(ulestirme_sayi(a.sayi))
         elif a.komut == "para":
             print(para_yazi(a.tutar, a.bitisik))
         elif a.komut == "tarih":

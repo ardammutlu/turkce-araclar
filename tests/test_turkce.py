@@ -387,6 +387,30 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.okunus("NATO"), "nato")
 
 
+class Ulestirme(unittest.TestCase):
+    def test_ornekler(self):
+        beklenen = {
+            1: "birer", 2: "ikişer", 3: "üçer", 4: "dörder", 5: "beşer", 6: "altışar", 7: "yedişer",
+            8: "sekizer", 9: "dokuzar", 10: "onar", 20: "yirmişer", 30: "otuzar", 40: "kırkar",
+            50: "ellişer", 60: "altmışar", 70: "yetmişer", 80: "seksener", 90: "doksanar",
+            14: "on dörder", 100: "yüzer", 200: "iki yüzer", 150: "yüz ellişer",
+            1000: "biner", 2000: "ikişer bin", 2500: "iki bin beş yüzer", 25_000: "yirmi beşer bin",
+            100_000: "yüzer bin", 1_000_000: "birer milyon", 1_001_000: "bir milyon biner",
+            5_000_000_000: "beşer milyar",
+        }
+        for sayi, yazi in beklenen.items():
+            with self.subTest(sayi=sayi):
+                self.assertEqual(t.ulestirme_sayi(sayi), yazi)
+
+    def test_hatalar(self):
+        for yanlis in (0, -3):
+            with self.assertRaises(ValueError):
+                t.ulestirme_sayi(yanlis)
+        for yanlis in (2.5, "3", True):
+            with self.assertRaises(TypeError):
+                t.ulestirme_sayi(yanlis)
+
+
 class Harf(unittest.TestCase):
     def test_buyuk_kucuk(self):
         self.assertEqual(t.kucuk_harf("IŞIK İZMİR"), "ışık izmir")
@@ -574,6 +598,8 @@ class Komut(unittest.TestCase):
     def test_komutlar(self):
         self.assertEqual(self.calistir("sayi", "1234"), (0, "bin iki yüz otuz dört"))
         self.assertEqual(self.calistir("sira", "4"), (0, "dördüncü"))
+        self.assertEqual(self.calistir("ulestir", "6"), (0, "altışar"))
+        self.assertEqual(self.calistir("ulestir", "0")[0], 2)
         self.assertEqual(self.calistir("oku", "bin", "iki", "yüz", "otuz", "dört"), (0, "1234"))
         self.assertEqual(self.calistir("oku", "iki", "elma")[0], 2)
         self.assertEqual(self.calistir("oku", "yüz", "dördüncü"), (0, "104"))
