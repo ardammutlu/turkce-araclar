@@ -521,6 +521,19 @@ class Hece(unittest.TestCase):
             with self.subTest(sozcuk=sozcuk):
                 self.assertEqual("-".join(t.hecele(sozcuk)), heceler)
 
+    def test_kesme_isareti_heceyi_bolmez(self):
+        beklenen = {
+            "Muş'un": "Mu-ş'un", "Van’ın": "Va-n’ın", "Türk'ün": "Tür-k'ün",
+            "Ankara'ya": "An-ka-ra'-ya", "İstanbul'da": "İs-tan-bul'-da", "Ali'nin": "A-li'-nin",
+        }
+        for sozcuk, heceler in beklenen.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual("-".join(t.hecele(sozcuk)), heceler)
+
+    def test_tire_sozcugu_boler(self):
+        self.assertEqual(t.hecele("Van-Erciş"), ["Van-", "Er", "ciş"])
+        self.assertEqual(t.hecele("Kars-Tiflis"), ["Kars-", "Tif", "lis"])
+
     def test_unlusuz_ve_bos(self):
         self.assertEqual(t.hecele("TBMM"), ["TBMM"])
         self.assertEqual(t.hecele(""), [])

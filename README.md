@@ -295,6 +295,8 @@ ValueError: 16 Aralık 2026 Çarşamba günüdür: '16 Aralık 2026 Perşembe'
 >>> from turkce import hecele
 >>> hecele("Türkiye"), hecele("elektrik")
 (['Tür', 'ki', 'ye'], ['e', 'lek', 'trik'])
+>>> hecele("Muş'un")
+['Mu', "ş'un"]
 ```
 
 ## Başlık ve slug
