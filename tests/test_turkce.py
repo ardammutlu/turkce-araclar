@@ -388,6 +388,48 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.okunus("NATO"), "nato")
 
 
+class Ondalik(unittest.TestCase):
+    ORNEKLER = {"3,5": "üç virgül beş", "0,05": "sıfır virgül sıfır beş", "2,50": "iki virgül elli",
+                "-1.250,125": "eksi bin iki yüz elli virgül yüz yirmi beş", "7,00": "yedi virgül sıfır sıfır",
+                "12": "on iki", "0": "sıfır"}
+
+    def test_yazi(self):
+        for sayi, yazi in self.ORNEKLER.items():
+            with self.subTest(sayi=sayi):
+                self.assertEqual(t.ondalik_yazi(sayi), yazi)
+        self.assertEqual(t.ondalik_yazi(0.1), "sıfır virgül bir")  # kayan nokta artığı görünmez
+        self.assertEqual(t.ondalik_yazi(3.0), "üç")
+        self.assertEqual(t.ondalik_yazi(1e-7), "sıfır virgül sıfır sıfır sıfır sıfır sıfır sıfır bir")
+        self.assertEqual(t.ondalik_yazi(Decimal("-0.5")), "eksi sıfır virgül beş")
+
+    def test_oku(self):
+        for sayi, yazi in self.ORNEKLER.items():
+            with self.subTest(yazi=yazi):
+                okunan = t.ondalik_oku(yazi)
+                self.assertEqual(str(okunan), sayi.replace(".", "").replace(",", "."))
+        self.assertEqual(t.ondalik_oku("ÜÇVİRGÜLSIFIRBEŞ"), Decimal("3.05"))
+
+    def test_gidis_donus(self):
+        for n in range(-1500, 1500, 7):
+            deger = Decimal(n).scaleb(-2)
+            with self.subTest(deger=deger):
+                self.assertEqual(t.ondalik_oku(t.ondalik_yazi(deger)), deger)
+
+    def test_hatalar(self):
+        for yanlis in ("", "elma", "3,5,1", "3,"):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.ondalik_yazi(yanlis)
+        for sonsuz in (float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                t.ondalik_yazi(sonsuz)
+        for yanlis in ("", "virgül beş", "üç virgül", "üç virgül eksi beş", "eksi eksi üç",
+                       "üç virgül beş virgül bir", "eksi sıfır virgül sıfır"):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.ondalik_oku(yanlis)
+        with self.assertRaises(TypeError):
+            t.ondalik_oku(3.5)
+
+
 class Ulestirme(unittest.TestCase):
     def test_ornekler(self):
         beklenen = {
@@ -625,6 +667,11 @@ class Komut(unittest.TestCase):
 
     def test_komutlar(self):
         self.assertEqual(self.calistir("sayi", "1234"), (0, "bin iki yüz otuz dört"))
+        self.assertEqual(self.calistir("sayi", "1234", "--bitisik"), (0, "binikiyüzotuzdört"))
+        self.assertEqual(self.calistir("sayi", "3,5"), (0, "üç virgül beş"))
+        self.assertEqual(self.calistir("sayi", "-21"), (0, "eksi yirmi bir"))
+        self.assertEqual(self.calistir("sayi", "elma")[0], 2)
+        self.assertEqual(self.calistir("oku", "üç", "virgül", "beş"), (0, "3,5"))
         self.assertEqual(self.calistir("sira", "4"), (0, "dördüncü"))
         self.assertEqual(self.calistir("ulestir", "6"), (0, "altışar"))
         self.assertEqual(self.calistir("ulestir", "0")[0], 2)

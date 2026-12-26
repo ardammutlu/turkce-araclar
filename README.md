@@ -6,7 +6,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 
 - **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`), üleştirme sayıları (`dörder`) ve tutarlar (`on iki lira elli kuruş`).
-- **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`, `iki lira elli kuruş` → `2.50`.
+- **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`, `üç virgül beş` → `3.5`, `iki lira elli kuruş` → `2.50`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
 - **Tarihi okuma:** `16 Aralık 2026`, `16.12.2026` ya da yazıyla yazılmışı → `date(2026, 12, 16)`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz` ya da konuşmadaki gibi `iki buçuk`.
@@ -239,6 +239,16 @@ ValueError: 'bir bin' denmez, 'bin' yazılır: 'bir bin'
 (Decimal('1250.50'), Decimal('0.75'))
 ```
 
+Ondalık sayılar için `ondalik_yazi` ve tersi `ondalik_oku` vardır. Virgülden sonraki baştaki sıfırlar tek tek söylenir:
+
+```pycon
+>>> from turkce import ondalik_oku, ondalik_yazi
+>>> ondalik_yazi("3,5"), ondalik_yazi("0,05"), ondalik_yazi(-1.25)
+('üç virgül beş', 'sıfır virgül sıfır beş', 'eksi bir virgül yirmi beş')
+>>> ondalik_oku("üç virgül sıfır beş")
+Decimal('3.05')
+```
+
 ## Tarih
 
 ```pycon
@@ -331,9 +341,11 @@ Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. N
 
 ```bash
 turkce sayi 2026                 # iki bin yirmi altı
+turkce sayi 3,5                  # üç virgül beş
 turkce oku bin iki yüz otuz dört  # 1234
 turkce oku yüz dördüncü          # 104
 turkce oku iki lira elli kuruş   # 2,50
+turkce oku üç virgül beş         # 3,5
 turkce oku 16 Aralık 2026        # 2026-12-16
 turkce oku üçe çeyrek var        # 02:45
 turkce sira 4                    # dördüncü

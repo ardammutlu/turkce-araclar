@@ -57,6 +57,55 @@ def sayi_yazi(sayi: int, bitisik: bool = False) -> str:
     return ("" if bitisik else " ").join(sozcukler)
 
 
+def ondalik_yazi(sayi) -> str:
+    """'3,5' -> 'üç virgül beş', '0,05' -> 'sıfır virgül sıfır beş'.
+
+    Metinde Türkçe yazım okunur (1.250,5). Metnin sonundaki sıfırlar korunur: '2,50' ->
+    'iki virgül elli'. Kesri olmayan sayı sayi_yazi gibi yazılır.
+    """
+    deger = _tutar(sayi)
+    if not deger.is_finite():
+        raise ValueError(f"sayı okunamadı: {sayi!r}")
+    tam, _, kesir = format(abs(deger), "f").partition(".")
+    if isinstance(sayi, float):
+        kesir = kesir.rstrip("0")  # 3.0 -> üç
+    yazi = sayi_yazi(int(tam))
+    if kesir:
+        sifirlar = len(kesir) - len(kesir.lstrip("0"))
+        parcalar = ["sıfır"] * sifirlar
+        if sifirlar < len(kesir):
+            parcalar.append(sayi_yazi(int(kesir)))
+        yazi += " virgül " + " ".join(parcalar)
+    return f"eksi {yazi}" if deger < 0 else yazi
+
+
+def ondalik_oku(metin: str) -> Decimal:
+    """'üç virgül sıfır beş' -> Decimal('3.05'). ondalik_yazi'nin tersi."""
+    if not isinstance(metin, str):
+        raise TypeError(f"metin bekleniyordu: {metin!r}")
+    tam, virgul, kesir = kucuk_harf(metin).strip().partition("virgül")
+    eksi = tam.startswith("eksi")
+    basamaklar = str(sayi_oku(tam.removeprefix("eksi")))
+    if virgul:
+        kalan = kesir.strip()
+        if not kalan:
+            raise ValueError(f"virgülden sonra sayı yok: {metin!r}")
+        basamaklar += "."
+        while kalan.startswith("sıfır"):
+            basamaklar, kalan = basamaklar + "0", kalan.removeprefix("sıfır").lstrip()
+        if kalan:
+            sayi = sayi_oku(kalan)
+            if sayi < 0:
+                raise ValueError(f"sözcük sırası yanlış: {metin!r}")
+            basamaklar += str(sayi)
+    if basamaklar.startswith("-"):
+        raise ValueError(f"sözcük sırası yanlış: {metin!r}")
+    deger = Decimal(basamaklar)
+    if eksi and not deger:
+        raise ValueError(f"'eksi sıfır' denmez: {metin!r}")
+    return -deger if eksi else deger
+
+
 _SOZCUKLER = {"yüz": 100, "sıfır": 0, "eksi": -1}
 _SOZCUKLER.update({s: i for i, s in enumerate(_BIRLER) if s})
 _SOZCUKLER.update({s: i * 10 for i, s in enumerate(_ONLAR) if s})
