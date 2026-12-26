@@ -2,7 +2,7 @@
 
 import re
 
-from .harf import kucuk_harf
+from .harf import birlestir, kucuk_harf
 from .hece import hecele
 from .sayi import sayi_yazi
 
@@ -192,6 +192,7 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     ad = _EK_ADI.get(kucuk_harf(tur).strip())
     if ad is None:
         raise ValueError(f"bilinmeyen ek: {tur!r}")
+    sozcuk = birlestir(sozcuk)
     okunan = okunus(sozcuk, kisaltma).translate(_SAPKASIZ)
     unlu = next((h for h in reversed(okunan) if h in UNLULER), "e")
     son_sozcuk = kucuk_harf(sozcuk).split()[-1] if sozcuk.split() else ""

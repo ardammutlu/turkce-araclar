@@ -40,6 +40,8 @@ Python'un kendi işlevleri Türkçeyi bilmez:
 ['cam', 'dal', 'sabun', 'çay', 'şeker']
 ```
 
+macOS dosya adlarında ve bazı PDF'lerde Türkçe harfler iki parça halinde (`s` + `¸`) gelir. Ekranda aynı görünür ama Python eşit saymaz; bu kütüphane ikisini de tanır.
+
 Aynı işler bu kütüphaneyle:
 
 ```pycon

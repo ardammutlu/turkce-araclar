@@ -3,6 +3,7 @@ import doctest
 import io
 import pathlib
 import re
+import unicodedata
 import unittest
 from datetime import date, datetime
 from decimal import Decimal
@@ -431,6 +432,20 @@ class Harf(unittest.TestCase):
         self.assertEqual(t.sirala(["b", "a", "c"], ters=True), ["c", "b", "a"])
         self.assertEqual(t.sirala(["Ali Veli", "Alican", "Ali"]), ["Ali", "Ali Veli", "Alican"])
         self.assertEqual(t.sirala(["10", "2", "a"])[-1], "a")
+
+    def test_ayrisik_harfler(self):
+        """macOS dosya adlarındaki gibi harfle işareti ayrı duran yazım da tanınır."""
+        def ayir(metin):
+            return unicodedata.normalize("NFD", metin)
+        self.assertNotEqual(ayir("ş"), "ş")
+        self.assertEqual(t.kucuk_harf(ayir("IŞIK İZMİR")), "ışık izmir")
+        self.assertEqual(t.buyuk_harf(ayir("ışık izmir")), "IŞIK İZMİR")
+        sirali = ["cam", "çay", "dal", "sabun", "şeker"]
+        self.assertEqual(t.sirala([ayir(s) for s in reversed(sirali)]), [ayir(s) for s in sirali])
+        self.assertEqual(t.ek(ayir("ağaç"), "i", kesme=False), "ağacı")
+        self.assertEqual(t.ek(ayir("Gümüş"), "de"), "Gümüş'te")
+        self.assertEqual(t.hecele(ayir("Güneş")), ["Gü", "neş"])
+        self.assertEqual(t.slug(ayir("Iğdır İli")), "igdir-ili")
 
     def test_slug(self):
         self.assertEqual(t.slug("Çok Güzel Şehir: İstanbul & Iğdır!"),

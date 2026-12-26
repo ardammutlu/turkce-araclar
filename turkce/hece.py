@@ -1,6 +1,6 @@
 """Türkçe sözcükleri hecelere ayırma."""
 
-from .harf import kucuk_harf
+from .harf import birlestir, kucuk_harf
 
 UNLULER = "aeıioöuüâîû"
 # Alıntı sözcüklerde birlikte sonraki heceye geçen ünsüz öbekleri: e-lek-trik, kon-trol.
@@ -20,6 +20,7 @@ def hecele(sozcuk: str) -> list:
     kalır: tra-fik. Üç ünsüzün son ikisi 'tr', 'pr' gibi bir öbekse ikisi birden
     geçer: e-lek-trik. Kesme işareti ünsüz sayılmaz: Muş'un -> Mu-ş'un. Ünlüsü olmayan girdi tek parça döner.
     """
+    sozcuk = birlestir(sozcuk)
     kucuk = kucuk_harf(sozcuk)
     if len(kucuk) != len(sozcuk):  # harf sayısı değişen nadir karakterler için
         kucuk = "".join(kucuk_harf(h)[:1] or h for h in sozcuk)

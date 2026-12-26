@@ -8,14 +8,22 @@ _SIRA = {harf: i for i, harf in enumerate(ALFABE)}
 _ASCII = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
 
 
+def birlestir(metin: str) -> str:
+    """Harf ve işareti ayrı duran yazımı (s + ¸) tek karaktere (ş) çevirir.
+
+    macOS dosya adları ve bazı PDF'ler Türkçe harfleri böyle verir; ekranda aynı görünür.
+    """
+    return unicodedata.normalize("NFC", metin)
+
+
 def kucuk_harf(metin: str) -> str:
     """'I' harfini 'ı', 'İ' harfini 'i' yaparak küçültür."""
-    return metin.replace("I", "ı").replace("İ", "i").lower()
+    return birlestir(metin).replace("I", "ı").replace("İ", "i").lower()
 
 
 def buyuk_harf(metin: str) -> str:
     """'i' harfini 'İ', 'ı' harfini 'I' yaparak büyütür."""
-    return metin.replace("i", "İ").replace("ı", "I").upper()
+    return birlestir(metin).replace("i", "İ").replace("ı", "I").upper()
 
 
 def _bas_harfi_buyut(m: re.Match) -> str:
