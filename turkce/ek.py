@@ -182,6 +182,30 @@ def _iyelikli(sozcuk: str) -> bool:
             or son.endswith("oğlu"))
 
 
+def _uyum(sozcuk: str, kisaltma: bool | None) -> tuple[str, str]:
+    """Sözcüğün okunuşu ve ekin uyacağı son ünlüsü: 'saat' -> ('saat', 'e')."""
+    okunan = okunus(sozcuk, kisaltma).translate(_SAPKASIZ)
+    unlu = next((h for h in reversed(okunan) if h in UNLULER), "e")
+    if kucuk_harf(sozcuk).split()[-1].translate(_SAPKASIZ) in INCE_ISTISNALAR:
+        unlu = _INCELT.get(unlu, unlu)
+    return okunan, unlu
+
+
+def soru_eki(sozcuk: str, kisaltma: bool | None = None) -> str:
+    """Soru ekini ayrı yazarak ekler: 'hazır' -> 'hazır mı', 'Kemal' -> 'Kemal mi'."""
+    sozcuk = birlestir(sozcuk).strip()
+    return f"{sozcuk} m{_DAR[_uyum(sozcuk, kisaltma)[1]]}"
+
+
+def de_baglaci(sozcuk: str, kisaltma: bool | None = None) -> str:
+    """'Dahi' anlamındaki de/da'yı ekler: 'Mehmet' -> 'Mehmet de', 'kitap' -> 'kitap da'.
+
+    Bulunma ekinden (Mehmet'te) farklı olarak ayrı yazılır ve hiçbir zaman te/ta olmaz.
+    """
+    sozcuk = birlestir(sozcuk).strip()
+    return f"{sozcuk} d{'a' if _uyum(sozcuk, kisaltma)[1] in KALIN else 'e'}"
+
+
 def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
        yumusama: bool | None = None, iyelikli: bool | None = None) -> str:
     """Sözcüğe hal ekini getirir: ek('İstanbul', 'de') -> "İstanbul'da".
@@ -201,11 +225,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     if ad is None:
         raise ValueError(f"bilinmeyen ek: {tur!r}")
     sozcuk = birlestir(sozcuk)
-    okunan = okunus(sozcuk, kisaltma).translate(_SAPKASIZ)
-    unlu = next((h for h in reversed(okunan) if h in UNLULER), "e")
-    son_sozcuk = kucuk_harf(sozcuk).split()[-1] if sozcuk.split() else ""
-    if son_sozcuk.translate(_SAPKASIZ) in INCE_ISTISNALAR:
-        unlu = _INCELT.get(unlu, unlu)
+    okunan, unlu = _uyum(sozcuk, kisaltma)
+    son_sozcuk = kucuk_harf(sozcuk).split()[-1]
     genis = "a" if unlu in KALIN else "e"
     dar = _DAR[unlu]
     unluyle_biter = okunan[-1] in UNLULER

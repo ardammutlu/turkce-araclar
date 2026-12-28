@@ -417,6 +417,34 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.okunus("NATO"), "nato")
 
 
+class AyriYazilanlar(unittest.TestCase):
+    def test_soru_eki(self):
+        beklenen = {
+            "hazır": "mı", "güzel": "mi", "doğru": "mu", "ölçü": "mü", "geliyor": "mu",
+            "saat": "mi", "Kemal": "mi", "rol": "mü", "rüzgâr": "mı", "TBMM": "mi", "2023": "mü",
+            "2026": "mı", "17:00": "mi", "Van Gölü": "mü",
+        }
+        for sozcuk, son in beklenen.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual(t.soru_eki(sozcuk), f"{sozcuk} {son}")
+        self.assertEqual(t.soru_eki("ABD", kisaltma=True), "ABD mi")
+        self.assertEqual(t.soru_eki("  hazır "), "hazır mı")
+
+    def test_de_baglaci(self):
+        for sozcuk, son in {"Mehmet": "de", "kitap": "da", "Ankara": "da", "saat": "de",
+                            "TDK": "de", "2024": "de", "40": "da"}.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual(t.de_baglaci(sozcuk), f"{sozcuk} {son}")
+        # Bulunma ekiyle karışmasın: o bitişiktir ve sertleşir.
+        self.assertEqual((t.ek("Mehmet", "de"), t.de_baglaci("Mehmet")), ("Mehmet'te", "Mehmet de"))
+
+    def test_bos(self):
+        for islem in (t.soru_eki, t.de_baglaci, lambda s: t.ek(s, "de")):
+            for bos in ("", "  ", "?"):
+                with self.subTest(bos=bos), self.assertRaises(ValueError):
+                    islem(bos)
+
+
 class Ondalik(unittest.TestCase):
     ORNEKLER = {"3,5": "üç virgül beş", "0,05": "sıfır virgül sıfır beş", "2,50": "iki virgül elli",
                 "-1.250,125": "eksi bin iki yüz elli virgül yüz yirmi beş", "7,00": "yedi virgül sıfır sıfır",
@@ -730,6 +758,8 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("ek", "ağaç", "i", "--kesmesiz"), (0, "ağacı"))
         self.assertEqual(self.calistir("ek", "Van Gölü", "e"), (0, "Van Gölü'ne"))
         self.assertEqual(self.calistir("ek", "kitabı", "e", "--kesmesiz", "--iyelikli"), (0, "kitabına"))
+        self.assertEqual(self.calistir("soru", "her", "şey", "hazır"), (0, "her şey hazır mı"))
+        self.assertEqual(self.calistir("dahi", "Mehmet"), (0, "Mehmet de"))
         self.assertEqual(self.calistir("baslik", "ırmak", "kıyısı"), (0, "Irmak Kıyısı"))
         self.assertEqual(self.calistir("slug", "Şirin Köy"), (0, "sirin-koy"))
         self.assertEqual(self.calistir("tckn", "10000000146"), (0, "geçerli"))

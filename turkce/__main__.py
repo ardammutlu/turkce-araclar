@@ -4,8 +4,8 @@ import argparse
 import sys
 from datetime import date
 
-from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
-               kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
+from . import (__version__, baslik, buyuk_harf, de_baglaci, ek, hecele, iban_bicimle, iban_gecerli,
+               kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug, soru_eki,
                tarih_oku, tarih_yazi, tckn_gecerli, ulestirme_sayi, vkn_gecerli)
 from .tarih import AYLAR
 
@@ -53,6 +53,10 @@ def main(argv=None) -> int:
                    help="cins ad: kesme koymaz, ünsüzü yumuşatır (kitap i -> kitabı)")
     k.add_argument("--iyelikli", action="store_const", const=True,
                    help="iyelik ekiyle biten ad: araya n girer (kitabı e -> kitabına)")
+    for ad, yardim in [("soru", "soru ekini ayrı yazar: hazır -> hazır mı"),
+                       ("dahi", "de/da bağlacını ayrı yazar: Mehmet -> Mehmet de")]:
+        k = alt.add_parser(ad, help=yardim)
+        k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     for ad, yardim in [("buyuk", "büyük harfe çevirir"), ("kucuk", "küçük harfe çevirir"),
                        ("baslik", "baş harfleri büyütür"), ("slug", "adrese uygun yapar")]:
         k = alt.add_parser(ad, help=yardim)
@@ -100,6 +104,8 @@ def main(argv=None) -> int:
             print(" ".join("-".join(hecele(s)) for s in _metin(a).split()))
         elif a.komut == "ek":
             print(ek(a.sozcuk, a.ek, a.kisaltma, kesme=not a.kesmesiz, iyelikli=a.iyelikli))
+        elif a.komut in ("soru", "dahi"):
+            print((soru_eki if a.komut == "soru" else de_baglaci)(_metin(a)))
         elif a.komut in ("buyuk", "kucuk", "baslik", "slug"):
             islem = {"buyuk": buyuk_harf, "kucuk": kucuk_harf, "baslik": baslik, "slug": slug}
             print(islem[a.komut](_metin(a)))

@@ -5,6 +5,7 @@
 Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için bağımlılığı olmayan küçük bir kütüphane ve komut satırı aracı.
 
 - **Ek getirme:** `İstanbul'da`, `Ankara'ya`, `2023'te`, `TBMM'nin`. Ünlü uyumu, ünsüz benzeşmesi ve kaynaştırma harfleri kurala göre seçilir. Sayılar ve kısaltmalar okunuşlarına göre ek alır.
+- **Soru eki ve "de" bağlacı:** `hazır mı`, `doğru mu`, `Mehmet de`. Ayrı yazılır, ünlü uyumuna uyar.
 - **Sayıyı yazıya çevirme:** `1234` → `bin iki yüz otuz dört`, sıra sayıları (`dördüncü`), üleştirme sayıları (`dörder`) ve tutarlar (`on iki lira elli kuruş`).
 - **Yazıyla sayıyı okuma:** `bin iki yüz otuz dört` → `1234`, `dördüncü` → `4`, `üç virgül beş` → `3.5`, `iki lira elli kuruş` → `2.50`.
 - **Tarihi yazıya çevirme:** `16 Aralık 2026 Çarşamba` ya da `on altı aralık iki bin yirmi altı`.
@@ -178,6 +179,18 @@ Bazı sözcüklerde aynı durumda son ünsüz ikizleşir (ünsüz türemesi):
 ```
 
 **Sınırı:** Yumuşama kurala değil sözcüğe bağlıdır. Çok heceli sözcüklerde `p`, `ç`, `k` yumuşar, tek hecelilerde ve `t` ile bitenlerde yumuşamaz; `-log` ve `-gog` ile bitenlerin `g`'si `ğ` olur. Bunun dışında kalan sözcükler (`kap` → `kabı`, `umut` → `umudu`, `merak` → `merakı`) bir listede tutulur. Listede olmayan bir istisnada `yumusama=False` ya da `True` verilebilir.
+
+### Ayrı yazılanlar: soru eki ve "de" bağlacı
+
+Soru eki `mi` ile "dahi" anlamındaki `de` ayrı yazılır ama yine ünlü uyumuna girer. Bağlaç olan `de`, bulunma ekinden farklı olarak `te`/`ta` olmaz:
+
+```pycon
+>>> from turkce import de_baglaci, soru_eki
+>>> [soru_eki(sozcuk) for sozcuk in ["hazır", "güzel", "doğru", "saat", "2023"]]
+['hazır mı', 'güzel mi', 'doğru mu', 'saat mi', '2023 mü']
+>>> de_baglaci("Mehmet"), ek("Mehmet", "de")
+('Mehmet de', "Mehmet'te")
+```
 
 ## Sayılar
 
@@ -364,6 +377,8 @@ turkce ek 3 inci                 # 3'üncü
 turkce ek ABD e --kisaltma       # ABD'ye
 turkce ek ağaç i --kesmesiz      # ağacı
 turkce ek "Van Gölü" e           # Van Gölü'ne
+turkce soru her şey hazır        # her şey hazır mı
+turkce dahi Mehmet               # Mehmet de
 turkce baslik ırmak kıyısı       # Irmak Kıyısı
 turkce slug "Şirin Köy"          # sirin-koy
 turkce sirala isimler.txt        # satırları Türk alfabesine göre dizer
