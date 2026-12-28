@@ -259,6 +259,35 @@ class Ek(unittest.TestCase):
                     self.assertEqual(t.ek(sozcuk, tur, kesme=False), sonuc)
         self.assertEqual(t.ek("Ali'nin kitap", "i", kesme=False), "Ali'nin kitabı")
 
+    def test_yumusama_listeleri(self):
+        beklenen = {
+            # tek heceli ama yumuşar
+            "cep": "cebi", "grup": "grubu", "güç": "gücü", "burç": "burcu", "cilt": "cildi",
+            "tat": "tadı", "bant": "bandı", "çok": "çoğu", "denk": "dengi",
+            # t ile biter ama yumuşar
+            "senet": "senedi", "vücut": "vücudu", "simit": "simidi", "standart": "standardı",
+            "şerit": "şeridi", "metot": "metodu", "tehdit": "tehdidi", "evlat": "evladı",
+            # çok heceli ama yumuşamaz
+            "tasdik": "tasdiki", "teşvik": "teşviki", "emlak": "emlaki", "iştirak": "iştiraki",
+            "erzak": "erzakı",
+            # listeye benzeyen ama kurala uyanlar
+            "süt": "sütü", "kart": "kartı", "suç": "suçu", "küp": "küpü", "bulut": "bulutu",
+            "sepet": "sepeti", "plastik": "plastiği",
+        }
+        for sozcuk, sonuc in beklenen.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual(t.ek(sozcuk, "i", kesme=False), sonuc)
+
+    def test_g_ile_bitenler(self):
+        self.assertEqual([t.ek("katalog", tur, kesme=False) for tur in ("i", "e", "in", "de", "iyelik")],
+                         ["kataloğu", "kataloğa", "kataloğun", "katalogda", "kataloğu"])
+        self.assertEqual(t.ek("psikolog", "e", kesme=False), "psikoloğa")
+        self.assertEqual(t.ek("pedagog", "i", kesme=False), "pedagoğu")
+        for sozcuk, sonuc in {"blog": "blogu", "lig": "ligi", "miting": "mitingi", "morg": "morgu"}.items():
+            self.assertEqual(t.ek(sozcuk, "i", kesme=False), sonuc)
+        self.assertEqual(t.ek("Prolog", "i"), "Prolog'u")  # özel adda yazıya geçmez
+        self.assertEqual(t.ek("katalog", "i", kesme=False, yumusama=False), "katalogu")
+
     def test_ince_ek_alan_alintilar(self):
         beklenen = {
             "kalp": "kalpte kalbe kalbi kalbin kalple",

@@ -146,6 +146,8 @@ Cins adlar `kesme=False` ile ek alır. O zaman ünlüyle başlayan eklerde üns�
 ['kitabı', 'ağacı', 'çocuğu', 'rengi', 'kanadı']
 >>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["top", "saç", "devlet", "hukuk"]]
 ['topu', 'saçı', 'devleti', 'hukuku']
+>>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["cep", "grup", "senet", "katalog", "psikolog"]]
+['cebi', 'grubu', 'senedi', 'kataloğu', 'psikoloğu']
 ```
 
 Son ünlüsü kalın olduğu halde ince ek alan yaygın alıntılar bir listeden tanınır:
@@ -175,7 +177,7 @@ Bazı sözcüklerde aynı durumda son ünsüz ikizleşir (ünsüz türemesi):
 ('hakta', 'telif hakkı')
 ```
 
-**Sınırı:** Yumuşama kurala değil sözcüğe bağlıdır. Çok heceli sözcüklerde `p`, `ç`, `k` yumuşar, tek hecelilerde ve `t` ile bitenlerde yumuşamaz. Bunun dışında kalan sözcükler (`kap` → `kabı`, `umut` → `umudu`, `merak` → `merakı`) kısa bir listede tutulur. Listede olmayan bir istisnada `yumusama=False` ya da `True` verilebilir.
+**Sınırı:** Yumuşama kurala değil sözcüğe bağlıdır. Çok heceli sözcüklerde `p`, `ç`, `k` yumuşar, tek hecelilerde ve `t` ile bitenlerde yumuşamaz; `-log` ve `-gog` ile bitenlerin `g`'si `ğ` olur. Bunun dışında kalan sözcükler (`kap` → `kabı`, `umut` → `umudu`, `merak` → `merakı`) bir listede tutulur. Listede olmayan bir istisnada `yumusama=False` ya da `True` verilebilir.
 
 ## Sayılar
 

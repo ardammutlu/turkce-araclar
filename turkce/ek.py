@@ -23,10 +23,10 @@ HARF_ADLARI = {
 
 # Son ünlüsü kalın olduğu halde ince ek alan sözcükler (Kemal'e, saate, rolü).
 INCE_ISTISNALAR = frozenset({
-    "alkol", "bandrol", "basketbol", "bilal", "celal", "cemaat", "cemal", "dikkat", "emsal",
+    "alkol", "bandrol", "basketbol", "bilal", "celal", "cemaat", "cemal", "dikkat", "emlak", "emsal",
     "feragat", "festival", "final", "futbol", "general", "gol", "hakikat", "hal", "harf",
     "harp", "hayal", "hilal", "ideal", "idrak", "ihlal", "ihmal", "ihtimal", "iptal",
-    "istiklal", "istikbal", "istirahat", "işgal", "itaat", "kabahat", "kabul", "kalp",
+    "istiklal", "istikbal", "istirahat", "işgal", "iştirak", "itaat", "kabahat", "kabul", "kalp",
     "kanaat", "kemal", "kontrol", "liyakat", "mahsul", "menfaat", "meşgul", "metal", "misal",
     "moral", "nasihat", "nihal", "normal", "petrol", "protokol", "refakat", "rol", "saat",
     "sadakat", "sembol", "seyahat", "sıhhat", "sual", "sürat", "şefaat", "şefkat",
@@ -38,15 +38,21 @@ INCE_ISTISNALAR = frozenset({
 # çoğunlukla yumuşamaz (top, at). Kuralın dışında kalanlar aşağıda listelenir.
 _YUMUSAK = {"p": "b", "ç": "c", "t": "d", "k": "ğ"}
 YUMUSAMAYANLAR = frozenset({
-    "ahlak", "evrak", "hukuk", "idrak", "ittifak", "merak", "tebrik",
+    "ahlak", "emlak", "erzak", "evrak", "hukuk", "idrak", "infak", "istihkak", "iştirak",
+    "ittifak", "merak", "misak", "nifak", "tahkik", "tasdik", "tatbik", "tebrik", "teşvik",
+    "tetkik",
 })
 YUMUSAYANLAR = frozenset({
     # tek heceliler
-    "but", "borç", "dip", "dert", "dört", "genç", "gök", "harç", "harp", "kalp", "kap", "kurt", "renk",
-    "taç", "uç", "yurt",
+    "ant", "art", "bant", "borç", "burç", "but", "celp", "cep", "cilt", "çok", "denk", "dert",
+    "dip", "dört", "felç", "fert", "genç", "gök", "grup", "güç", "harç", "harp", "hınç", "kalp",
+    "kap", "kurt", "linç", "lort", "öç", "renk", "taç", "tat", "tunç", "uç", "yok", "yurt",
     # t ile biten çok heceliler
-    "armut", "damat", "geçit", "kağıt", "kâğıt", "kanat", "kilit", "öğüt", "söğüt",
-    "umut", "yiğit", "yoğurt",
+    "armut", "cellat", "cihat", "damat", "ebat", "ecdat", "etüt", "evlat", "feryat", "geçit",
+    "hudut", "icat", "iktisat", "imdat", "inat", "itikat", "itimat", "kağıt", "kâğıt", "kanat",
+    "kilit", "mabet", "maksat", "mescit", "metot", "mevcut", "öğüt", "periyot", "senet", "simit",
+    "söğüt", "standart", "şehit", "şerit", "taahhüt", "tehdit", "tenkit", "tereddüt", "umut",
+    "ümit", "vücut", "yiğit", "yoğurt",
 })
 
 # Ünlüyle başlayan ek alınca son ünsüzü ikizleşen sözcükler ve o ekten önceki biçimleri
@@ -147,6 +153,8 @@ def _yumusat(sozcuk: str) -> str:
     son_sozcuk = kucuk_harf(sozcuk.split()[-1])
     if son_sozcuk in IKIZLESENLER:
         return sozcuk[:-1] + IKIZLESENLER[son_sozcuk][-2:]
+    if len(son_sozcuk) > 4 and son_sozcuk.endswith(("log", "gog")):  # blog, lig değişmez
+        return sozcuk[:-1] + "ğ"  # katalog -> kataloğu, pedagog -> pedagoğu
     son = sozcuk[-1]
     if son not in _YUMUSAK or son_sozcuk in YUMUSAMAYANLAR:
         return sozcuk
