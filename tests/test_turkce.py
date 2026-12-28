@@ -533,6 +533,21 @@ class Dogrula(unittest.TestCase):
             with self.subTest(yanlis=yanlis):
                 self.assertFalse(t.tckn_gecerli(yanlis))
 
+    def test_vkn(self):
+        self.assertTrue(t.vkn_gecerli("1234567890"))
+        self.assertTrue(t.vkn_gecerli(" 1234567890 "))
+        for yanlis in ("123456789", "12345678901", "123456789a", "0000000000", "", "١٢٣٤٥٦٧٨٩٠"):
+            with self.subTest(yanlis=yanlis):
+                self.assertFalse(t.vkn_gecerli(yanlis))
+
+    def test_vkn_tek_hane_hatasini_yakalar(self):
+        """Hangi hane hangi rakamla değişirse değişsin sağlama tutmaz."""
+        dogru = "1234567890"
+        for i, hane in enumerate(dogru):
+            for rakam in set("0123456789") - {hane}:
+                with self.subTest(i=i, rakam=rakam):
+                    self.assertFalse(t.vkn_gecerli(dogru[:i] + rakam + dogru[i + 1:]))
+
     def test_iban(self):
         iban = "TR330006100519786457841326"
         self.assertTrue(t.iban_gecerli(iban))
@@ -719,6 +734,8 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("slug", "Şirin Köy"), (0, "sirin-koy"))
         self.assertEqual(self.calistir("tckn", "10000000146"), (0, "geçerli"))
         self.assertEqual(self.calistir("tckn", "10000000147"), (1, "geçersiz"))
+        self.assertEqual(self.calistir("vkn", "1234567890"), (0, "geçerli"))
+        self.assertEqual(self.calistir("vkn", "1234567891"), (1, "geçersiz"))
         self.assertEqual(self.calistir("ek", "İstanbul", "xyz")[0], 2)
         self.assertEqual(self.calistir("tarih", "2026-12-16"), (0, "16 Aralık 2026 Çarşamba"))
         self.assertEqual(self.calistir("tarih", "1923-10-29", "--uzun"),

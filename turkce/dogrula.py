@@ -1,4 +1,4 @@
-"""T.C. kimlik numarası ve IBAN sağlama (checksum) denetimi."""
+"""T.C. kimlik numarası, vergi kimlik numarası ve IBAN sağlama (checksum) denetimi."""
 
 import re
 
@@ -14,6 +14,24 @@ def tckn_gecerli(numara) -> bool:
     h = [int(c) for c in s]
     onuncu = (sum(h[0:9:2]) * 7 - sum(h[1:8:2])) % 10
     return h[9] == onuncu and h[10] == sum(h[:10]) % 10
+
+
+def vkn_gecerli(numara) -> bool:
+    """10 haneli vergi kimlik numarasının son hanesinin kurala uyup uymadığını denetler.
+
+    Yalnızca biçimi denetler; numaranın gerçekten bir mükellefe ait olduğunu göstermez.
+    Başında sıfır olabildiği için numara metin olarak verilmelidir.
+    """
+    s = str(numara).strip()
+    if not re.fullmatch(r"[0-9]{10}", s) or s == "0" * 10:
+        return False
+    toplam = 0
+    for sira, hane in enumerate(s[:9]):
+        kuvvet = 9 - sira
+        ara = (int(hane) + kuvvet) % 10
+        # 9'un 9'a bölümünden kalan 0 değil 9 sayılır.
+        toplam += 9 if ara == 9 else ara * 2 ** kuvvet % 9
+    return int(s[9]) == -toplam % 10
 
 
 def _sade_iban(iban: str) -> str:

@@ -15,7 +15,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
 - **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
 - **Slug:** `Çok Güzel Şehir` → `cok-guzel-sehir`
-- **TCKN ve IBAN sağlama denetimi**
+- **TCKN, VKN ve IBAN sağlama denetimi**
 
 README'deki bütün örnekler testlerde gerçekten çalıştırılır; çıktı tutmazsa testler kırmızıya döner.
 
@@ -325,11 +325,13 @@ ValueError: 16 Aralık 2026 Çarşamba günüdür: '16 Aralık 2026 Perşembe'
 
 Python'un `"istanbul'da".title()` çağrısı `"Istanbul'Da"` verir.
 
-## TCKN ve IBAN
+## TCKN, VKN ve IBAN
 
 ```pycon
->>> from turkce import tckn_gecerli, iban_gecerli, iban_bicimle
+>>> from turkce import tckn_gecerli, vkn_gecerli, iban_gecerli, iban_bicimle
 >>> tckn_gecerli("10000000146"), tckn_gecerli("10000000147")
+(True, False)
+>>> vkn_gecerli("1234567890"), vkn_gecerli("1234567980")
 (True, False)
 >>> iban_gecerli("TR33 0006 1005 1978 6457 8413 26")
 True
@@ -337,7 +339,7 @@ True
 'TR33 0006 1005 1978 6457 8413 26'
 ```
 
-Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. Numaranın gerçekten birine ya da bir hesaba ait olduğunu göstermez.
+Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. Numaranın gerçekten birine, bir firmaya ya da bir hesaba ait olduğunu göstermez.
 
 ## Komut satırı
 
@@ -366,6 +368,7 @@ turkce baslik ırmak kıyısı       # Irmak Kıyısı
 turkce slug "Şirin Köy"          # sirin-koy
 turkce sirala isimler.txt        # satırları Türk alfabesine göre dizer
 turkce tckn 10000000146          # geçerli (çıkış kodu 0)
+turkce vkn 1234567890           # geçerli (vergi kimlik numarası)
 turkce iban TR33 0006 1005 1978 6457 8413 26
 ```
 

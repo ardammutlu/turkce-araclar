@@ -6,7 +6,7 @@ from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, ek, hecele, iban_bicimle, iban_gecerli,
                kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug,
-               tarih_oku, tarih_yazi, tckn_gecerli, ulestirme_sayi)
+               tarih_oku, tarih_yazi, tckn_gecerli, ulestirme_sayi, vkn_gecerli)
 from .tarih import AYLAR
 
 
@@ -63,6 +63,8 @@ def main(argv=None) -> int:
     k.add_argument("-r", "--ters", action="store_true")
     k = alt.add_parser("tckn", help="T.C. kimlik numarasını denetler")
     k.add_argument("numara")
+    k = alt.add_parser("vkn", help="vergi kimlik numarasını denetler")
+    k.add_argument("numara")
     k = alt.add_parser("iban", help="IBAN'ı denetler ve biçimler")
     k.add_argument("iban", nargs="+")
 
@@ -104,8 +106,8 @@ def main(argv=None) -> int:
         elif a.komut == "sirala":
             satirlar = [s.rstrip("\n") for s in a.dosya if s.strip()]
             print("\n".join(sirala(satirlar, a.ters)))
-        elif a.komut == "tckn":
-            gecerli = tckn_gecerli(a.numara)
+        elif a.komut in ("tckn", "vkn"):
+            gecerli = (tckn_gecerli if a.komut == "tckn" else vkn_gecerli)(a.numara)
             print("geçerli" if gecerli else "geçersiz")
             return 0 if gecerli else 1
         elif a.komut == "iban":
