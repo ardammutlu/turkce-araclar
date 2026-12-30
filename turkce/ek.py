@@ -110,9 +110,16 @@ EKLER = {
     # 3. tekil kişi iyelik eki; "i" yazılışı belirtme ekine ait olduğu için
     # adıyla ya da ünlüyle biten sözcükteki biçimiyle ("si") verilir.
     "iyelik": ("si", "sı", "su", "sü"),
+    "li": ("li", "lı", "lu", "lü"),
+    "siz": ("siz", "sız", "suz", "süz"),
+    "lik": ("lik", "lık", "luk", "lük"),
+    "ci": ("ci", "cı", "cu", "cü", "çi", "çı", "çu", "çü"),
+    "ce": ("ce", "ca", "çe", "ça"),
     "sıra": ("inci", "ıncı", "uncu", "üncü", "nci", "ncı", "ncu", "ncü"),
 }
 _EK_ADI = {yazilis: ad for ad, yazilislar in EKLER.items() for yazilis in (ad, *yazilislar)}
+# Yeni sözcük türeten ekler özel addan kesmeyle ayrılmaz: Ankaralı, Türkçe.
+YAPIM_EKLERI = frozenset({"li", "siz", "lik", "ci", "ce"})
 _SAYI = re.compile(r"^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$")
 _SAAT = re.compile(r"^([01]?\d|2[0-3])[:.]([0-5]\d)$")
 
@@ -219,6 +226,9 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     yapılır. Özel adlarda
     yumuşama yazıya yansımaz (Mehmet'e). yumusama=True/False bu seçimi zorlar.
 
+    Yapım ekleri ('li', 'siz', 'lik', 'ci', 'ce') özel addan kesmeyle ayrılmaz
+    (Ankaralı, Türkçe); yalnızca rakam ve kısaltmadan ayrılır (2'lik, CHP'li).
+
     İyelik ekiyle biten adlar hal ekinden önce n alır (Ağrı Dağı'na). Yaygın yer ve
     kurum adları tanınır; ötekiler iyelikli=True ile belirtilir: çocuğun kitabı -> kitabına.
     """
@@ -232,6 +242,7 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     dar = _DAR[unlu]
     unluyle_biter = okunan[-1] in UNLULER
     d = "t" if okunan[-1] in SERT else "d"
+    c = "ç" if d == "t" else "c"
     kaynastirma = {"yönelme": "y", "belirtme": "y", "vasıta": "y", "ilgi": "n",
                    "iyelik": "s"}.get(ad, "")
     if not kesme and son_sozcuk in Y_ALANLAR and kaynastirma:
@@ -250,10 +261,20 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
         "vasıta": "l" + genis,
         "çoğul": "l" + genis + "r",
         "bildirme": d + dar + "r",  # Ankara'dır, 1923'tür
+        "li": "l" + dar,
+        "siz": "s" + dar + "z",
+        "lik": "l" + dar + "k",
+        "ci": c + dar,  # simitçi, Ankaracı
+        "ce": c + genis,  # Türkçe, Almanca
         "sıra": ("" if unluyle_biter else dar) + "nc" + dar,  # 2'nci, 3'üncü
     }
     son_ek = (kaynastirma if unluyle_biter else "") + ekler[ad]
     govde = sozcuk.strip()
+    if ad in YAPIM_EKLERI:
+        if not (kisaltma or govde[-1].isdecimal() or govde.isupper()):
+            kesme = False
+        if ad == "li" and son_sozcuk == "kuşadası":
+            govde = govde[:-2]  # Kuşadalı
     if yumusama is None:
         yumusama = not kesme and not govde.isupper()
     if not kesme and son_ek[0] in UNLULER:

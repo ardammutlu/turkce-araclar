@@ -83,6 +83,15 @@ Dağ, göl, üniversite, belediye gibi tamlama adları iyelik ekiyle bittiği i�
 ("Türkiye'nin başkenti Ankara'dır", "1923'tür", 'kitaptır')
 ```
 
+Yeni sözcük türeten `li`, `siz`, `lik`, `ci`, `ce` ekleri özel addan kesmeyle ayrılmaz; yalnızca rakam ve kısaltmadan sonra kesme konur:
+
+```pycon
+>>> [ek(sehir, "li") for sehir in ["Ankara", "İstanbul", "İzmir", "Ürgüp"]]
+['Ankaralı', 'İstanbullu', 'İzmirli', 'Ürgüplü']
+>>> ek("Türk", "ce"), ek("simit", "ci"), ek("şeker", "siz"), ek("5", "li")
+('Türkçe', 'simitçi', 'şekersiz', "5'li")
+```
+
 Sayılar okunuşlarının son sözcüğüne göre ek alır (iki bin yirmi **üç** → `'te`):
 
 ```pycon
@@ -380,6 +389,7 @@ turkce saat 14:30                # on dört otuz
 turkce saat 14:45 --konusma      # üçe çeyrek var
 turkce hecele elma Türkiye       # el-ma Tür-ki-ye
 turkce ek İstanbul de            # İstanbul'da
+turkce ek İstanbul li            # İstanbullu
 turkce ek 3 inci                 # 3'üncü
 turkce ek ABD e --kisaltma       # ABD'ye
 turkce ek ağaç i --kesmesiz      # ağacı
