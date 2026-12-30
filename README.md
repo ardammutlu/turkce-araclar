@@ -17,6 +17,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
 - **Slug:** `Çok Güzel Şehir` → `cok-guzel-sehir`
 - **TCKN, VKN ve IBAN sağlama denetimi**
+- **Telefon numarası:** `+90 (532) 1234567` → `0532 123 45 67`
 
 README'deki bütün örnekler testlerde gerçekten çalıştırılır; çıktı tutmazsa testler kırmızıya döner.
 
@@ -370,6 +371,20 @@ True
 
 Bunlar yalnızca sağlama hanelerini denetler, yani yazım hatasını yakalar. Numaranın gerçekten birine, bir firmaya ya da bir hesaba ait olduğunu göstermez.
 
+## Telefon numarası
+
+Formlara her biçimde yazılan Türkiye numaralarını tek biçime getirir. Sabit, cep ve 8'li numaralar tanınır; 112 ve 444'lü kısa numaralar kapsam dışıdır:
+
+```pycon
+>>> from turkce import telefon_bicimle, telefon_gecerli
+>>> telefon_bicimle("+90 (532) 1234567"), telefon_bicimle("0212-123-45-67")
+('0532 123 45 67', '0212 123 45 67')
+>>> telefon_bicimle("5321234567", uluslararasi=True)
+'+90 532 123 45 67'
+>>> telefon_gecerli("0532 123 45 6")
+False
+```
+
 ## Komut satırı
 
 ```bash
@@ -401,6 +416,7 @@ turkce slug "Şirin Köy"          # sirin-koy
 turkce sirala isimler.txt        # satırları Türk alfabesine göre dizer
 turkce tckn 10000000146          # geçerli (çıkış kodu 0)
 turkce vkn 1234567890           # geçerli (vergi kimlik numarası)
+turkce telefon 5321234567        # 0532 123 45 67 (--uluslararasi: +90 532 123 45 67)
 turkce iban TR33 0006 1005 1978 6457 8413 26
 ```
 

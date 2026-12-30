@@ -6,7 +6,7 @@ from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, de_baglaci, ek, hecele, iban_bicimle, iban_gecerli,
                kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug, soru_eki,
-               tarih_oku, tarih_yazi, tckn_gecerli, ulestirme_sayi, vkn_gecerli)
+               tarih_oku, tarih_yazi, tckn_gecerli, telefon_bicimle, ulestirme_sayi, vkn_gecerli)
 from .tarih import AYLAR
 
 
@@ -72,6 +72,10 @@ def main(argv=None) -> int:
     k = alt.add_parser("iban", help="IBAN'ı denetler ve biçimler")
     k.add_argument("iban", nargs="+")
 
+    k = alt.add_parser("telefon", help="Türkiye telefon numarasını denetler ve biçimler")
+    k.add_argument("numara", nargs="+")
+    k.add_argument("--uluslararasi", action="store_true", help="+90 ile yaz")
+
     a = p.parse_args(argv)
     try:
         if a.komut == "sayi":
@@ -121,6 +125,8 @@ def main(argv=None) -> int:
             gecerli = iban_gecerli(iban)
             print(f"{iban_bicimle(iban)}: {'geçerli' if gecerli else 'geçersiz'}")
             return 0 if gecerli else 1
+        elif a.komut == "telefon":
+            print(telefon_bicimle(" ".join(a.numara), a.uluslararasi))
     except (ValueError, ArithmeticError) as hata:
         print(f"hata: {hata}", file=sys.stderr)
         return 2

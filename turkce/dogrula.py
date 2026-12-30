@@ -1,4 +1,4 @@
-"""T.C. kimlik numarası, vergi kimlik numarası ve IBAN sağlama (checksum) denetimi."""
+"""T.C. kimlik numarası, vergi kimlik numarası, IBAN sağlama (checksum) ve telefon numarası denetimi."""
 
 import re
 
@@ -53,3 +53,29 @@ def iban_bicimle(iban: str) -> str:
     """'TR330006100519786457841326' -> 'TR33 0006 1005 1978 6457 8413 26'."""
     s = _sade_iban(iban)
     return " ".join(s[i:i + 4] for i in range(0, len(s), 4))
+
+
+def _sade_telefon(numara) -> str | None:
+    """Numaranın başındaki 0, +90 ya da 0090 atılmış 10 hanesi; Türkiye numarası değilse None."""
+    s = str(numara).strip()
+    if not re.fullmatch(r"\+?[0-9 ()./-]+", s):
+        return None
+    m = re.fullmatch(r"(?:\+90|0090|90|0)?([2-58][0-9]{9})", re.sub(r"[^0-9+]", "", s))
+    return m[1] if m else None
+
+
+def telefon_gecerli(numara) -> bool:
+    """Türkiye telefon numarasının biçimini denetler: '0532 123 45 67', '+90 (212) 123 45 67'.
+
+    Yalnızca hane sayısına ve alan kodunun ilk hanesine bakar (2-4 sabit, 5 cep, 8 özel
+    hizmet); hattın gerçekten kullanıldığını göstermez. 112 ve 444'lü kısa numaralar girmez.
+    """
+    return _sade_telefon(numara) is not None
+
+
+def telefon_bicimle(numara, uluslararasi: bool = False) -> str:
+    """'+905321234567' -> '0532 123 45 67', uluslararasi=True ile '+90 532 123 45 67'."""
+    s = _sade_telefon(numara)
+    if s is None:
+        raise ValueError(f"Türkiye telefon numarası değil: {numara!r}")
+    return f"{'+90 ' if uluslararasi else '0'}{s[:3]} {s[3:6]} {s[6:8]} {s[8:]}"

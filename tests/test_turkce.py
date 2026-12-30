@@ -625,6 +625,28 @@ class Dogrula(unittest.TestCase):
         self.assertEqual(t.iban_bicimle(iban), "TR33 0006 1005 1978 6457 8413 26")
 
 
+class Telefon(unittest.TestCase):
+    def test_bicimle(self):
+        for yazi in ("05321234567", "5321234567", "+905321234567", "00905321234567", "905321234567",
+                     "+90 (532) 123 45 67", " 0532-123-45-67 ", "0(532) 123.45.67", 5321234567):
+            with self.subTest(yazi=yazi):
+                self.assertTrue(t.telefon_gecerli(yazi))
+                self.assertEqual(t.telefon_bicimle(yazi), "0532 123 45 67")
+                self.assertEqual(t.telefon_bicimle(yazi, uluslararasi=True), "+90 532 123 45 67")
+        self.assertEqual(t.telefon_bicimle("0850 123 45 67"), "0850 123 45 67")
+        # Biçimlenmiş numara yeniden biçimlenince değişmez.
+        self.assertEqual(t.telefon_bicimle("+90 212 123 45 67"), "0212 123 45 67")
+
+    def test_gecersiz(self):
+        for yazi in ("", "0532 123 45 6", "0532 123 45 678", "0132 123 45 67", "0632 123 45 67",
+                     "112", "444 0 123", "+49 5321234567", "0532 123 45 6a", "0+532 123 45 67",
+                     "٠٥٣٢١٢٣٤٥٦٧", None):
+            with self.subTest(yazi=yazi):
+                self.assertFalse(t.telefon_gecerli(yazi))
+                with self.assertRaises(ValueError):
+                    t.telefon_bicimle(yazi)
+
+
 class Tarih(unittest.TestCase):
     def test_kisa(self):
         self.assertEqual(t.tarih_yazi(date(2026, 12, 16)), "16 Aralık 2026 Çarşamba")
@@ -805,6 +827,9 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("tckn", "10000000147"), (1, "geçersiz"))
         self.assertEqual(self.calistir("vkn", "1234567890"), (0, "geçerli"))
         self.assertEqual(self.calistir("vkn", "1234567891"), (1, "geçersiz"))
+        self.assertEqual(self.calistir("telefon", "+90", "532", "1234567"), (0, "0532 123 45 67"))
+        self.assertEqual(self.calistir("telefon", "5321234567", "--uluslararasi"), (0, "+90 532 123 45 67"))
+        self.assertEqual(self.calistir("telefon", "0532")[0], 2)
         self.assertEqual(self.calistir("ek", "İstanbul", "xyz")[0], 2)
         self.assertEqual(self.calistir("tarih", "2026-12-16"), (0, "16 Aralık 2026 Çarşamba"))
         self.assertEqual(self.calistir("tarih", "1923-10-29", "--uzun"),
