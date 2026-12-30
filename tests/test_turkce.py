@@ -220,6 +220,21 @@ class Ek(unittest.TestCase):
         with self.assertRaises(ValueError):
             t.ek("...", "de")
 
+    def test_bildirme(self):
+        for sozcuk, beklenen in {
+            "Ankara": "Ankara'dır", "İzmir": "İzmir'dir", "Ordu": "Ordu'dur", "Kars": "Kars'tır",
+            "Ürgüp": "Ürgüp'tür", "Kemal": "Kemal'dir", "Ağrı Dağı": "Ağrı Dağı'dır",
+            "2023": "2023'tür", "40": "40'tır", "14:30": "14:30'dur", "TBMM": "TBMM'dir",
+        }.items():
+            for tur in ("dir", "tür", "bildirme"):
+                with self.subTest(sozcuk=sozcuk, tur=tur):
+                    self.assertEqual(t.ek(sozcuk, tur), beklenen)
+        # Ünsüzle başlayan ek: yumuşama, ünlü düşmesi ve ikizleşme olmaz.
+        for sozcuk, beklenen in {"kitap": "kitaptır", "ağız": "ağızdır", "hak": "haktır",
+                                 "saat": "saattir", "su": "sudur"}.items():
+            with self.subTest(sozcuk=sozcuk):
+                self.assertEqual(t.ek(sozcuk, "dir", kesme=False), beklenen)
+
     def test_rakamla_sira_sayisi(self):
         beklenen = {"1": "1'inci", "2": "2'nci", "3": "3'üncü", "4": "4'üncü", "5": "5'inci",
                     "6": "6'ncı", "9": "9'uncu", "10": "10'uncu", "20": "20'nci",

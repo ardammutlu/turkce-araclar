@@ -76,6 +76,13 @@ Dağ, göl, üniversite, belediye gibi tamlama adları iyelik ekiyle bittiği i�
 'çocuğun kitabına'
 ```
 
+"Bir şeydir" demek için bildirme eki de aynı kurallara uyar:
+
+```pycon
+>>> ek("Türkiye'nin başkenti Ankara", "dir"), ek("1923", "dir"), ek("kitap", "dir", kesme=False)
+("Türkiye'nin başkenti Ankara'dır", "1923'tür", 'kitaptır')
+```
+
 Sayılar okunuşlarının son sözcüğüne göre ek alır (iki bin yirmi **üç** → `'te`):
 
 ```pycon

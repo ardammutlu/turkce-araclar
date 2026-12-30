@@ -106,6 +106,7 @@ EKLER = {
     "ilgi": ("in", "ın", "un", "ün", "nin", "nın", "nun", "nün"),
     "vasıta": ("le", "la", "yle", "yla", "ile"),
     "çoğul": ("ler", "lar"),
+    "bildirme": ("dir", "dır", "dur", "dür", "tir", "tır", "tur", "tür"),
     # 3. tekil kişi iyelik eki; "i" yazılışı belirtme ekine ait olduğu için
     # adıyla ya da ünlüyle biten sözcükteki biçimiyle ("si") verilir.
     "iyelik": ("si", "sı", "su", "sü"),
@@ -210,7 +211,7 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
        yumusama: bool | None = None, iyelikli: bool | None = None) -> str:
     """Sözcüğe hal ekini getirir: ek('İstanbul', 'de') -> "İstanbul'da".
 
-    tur bir ekin yazılışı ('de', 'e', 'i', 'in', 'den', 'le', 'ler') ya da adıdır
+    tur bir ekin yazılışı ('de', 'e', 'i', 'in', 'den', 'le', 'ler', 'dir') ya da adıdır
     ('bulunma', 'yönelme' ...). 'inci' ya da 'sıra', rakamla sıra sayısı yazar
     (15'inci). kesme=False ile cins adlara da ek getirir; o zaman ünlüyle başlayan
     eklerde ünsüz yumuşaması (kitap -> kitabı, ağaç -> ağaca) ve bilinen sözcüklerde
@@ -248,6 +249,7 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
         "ilgi": dar + "n",
         "vasıta": "l" + genis,
         "çoğul": "l" + genis + "r",
+        "bildirme": d + dar + "r",  # Ankara'dır, 1923'tür
         "sıra": ("" if unluyle_biter else dar) + "nc" + dar,  # 2'nci, 3'üncü
     }
     son_ek = (kaynastirma if unluyle_biter else "") + ekler[ad]
