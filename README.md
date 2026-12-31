@@ -120,6 +120,13 @@ Sayıyla biten tarih, saat, yüzde ve adlarda ek sondaki sayının okunuşuna uy
 "ABD'ye"
 ```
 
+Küçük harfli birim kısaltmaları ise kısalttıkları sözcük gibi okunur (km → kilometre, kg → kilogram):
+
+```pycon
+>>> ek("5 km", "e"), ek("3 kg", "den"), ek("120 m²", "lik"), ek("20 dk", "de")
+("5 km'ye", "3 kg'dan", "120 m²'lik", "20 dk'da")
+```
+
 Son ünlüsü kalın olduğu halde ince ek alan sözcükler de bilinir:
 
 ```pycon

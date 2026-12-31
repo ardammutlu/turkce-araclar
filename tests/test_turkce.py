@@ -210,6 +210,29 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("ABD", "e", kisaltma=True), "ABD'ye")
         self.assertEqual(t.ek("TBMM", "e", kisaltma=False), "TBMM'e")
 
+    def test_birimler_sozcuk_gibi_okunur(self):
+        self.kontrol({
+            "5 km": "de den ye yi nin yle ler",
+            "20 cm": "de den ye yi nin yle ler",
+            "3 kg": "da dan a ı ın la lar",
+            "250 g": "da dan a ı ın la lar",
+            "2 lt": "de den ye yi nin yle ler",
+            "15 dk": "da dan ya yı nın yla lar",
+            "120 m²": "de den ye yi nin yle ler",
+            "4 m³": "te ten e ü ün le ler",
+            "3,5 m": "de den ye yi nin yle ler",
+            "100m": "de den ye yi nin yle ler",
+            "km": "de den ye yi nin yle ler",
+        })
+        self.assertEqual([t.ek("5 kg", tur) for tur in ("lik", "li")], ["5 kg'lık", "5 kg'lı"])
+        self.assertEqual((t.soru_eki("5 kg"), t.de_baglaci("5 kg")), ("5 kg mı", "5 kg da"))
+        self.assertEqual(t.okunus("5 km"), "kilometre")
+        # birim olmayanlar değişmez
+        self.assertEqual(t.ek("10 TL", "e"), "10 TL'ye")
+        self.assertEqual(t.ek("KM", "in"), "KM'nin")
+        self.assertEqual(t.ek("5 km", "e", kisaltma=False), "5 km'e")
+        self.assertEqual(t.ek("elma", "i"), "elma'yı")
+
     def test_ek_adlari_ve_yazilislari(self):
         for tur in ("bulunma", "da", "ta", "te", "DE"):
             self.assertEqual(t.ek("Rize", tur), "Rize'de")

@@ -21,6 +21,17 @@ HARF_ADLARI = {
     "v": "ve", "w": "dabılyu", "x": "iks", "y": "ye", "z": "ze",
 }
 
+# Küçük harfli birim kısaltmaları harf harf değil, kısalttıkları sözcük gibi okunur: 5 km'ye, 3 kg'dan.
+BIRIMLER = {
+    "mm": "milimetre", "cm": "santimetre", "m": "metre", "km": "kilometre",
+    "mg": "miligram", "g": "gram", "gr": "gram", "kg": "kilogram",
+    "ml": "mililitre", "mL": "mililitre", "cl": "santilitre", "l": "litre", "L": "litre", "lt": "litre",
+    "cm²": "santimetrekare", "m²": "metrekare", "km²": "kilometrekare", "ha": "hektar",
+    "cm³": "santimetreküp", "m³": "metreküp",
+    "sn": "saniye", "dk": "dakika", "kr": "kuruş",
+}
+_BIRIM = re.compile(r"(?:(\d)\s*|(?:^|\s))([^\W\d_]+[²³]?)$")
+
 # Son ünlüsü kalın olduğu halde ince ek alan sözcükler (Kemal'e, saate, rolü).
 INCE_ISTISNALAR = frozenset({
     "alkol", "bandrol", "basketbol", "bilal", "celal", "cemaat", "cemal", "dikkat", "emlak", "emsal",
@@ -136,13 +147,24 @@ def _sayi_okunusu(yazi: str) -> str:
     return sayi_yazi(int(re.search(r"\d+$", yazi)[0]))  # 16.12.2026 -> 2026
 
 
+def _birim(sozcuk: str) -> str | None:
+    """'5 km' -> 'kilometre'. Tek harfliler ve 'ha' yalnızca sayıdan sonra birim sayılır."""
+    m = _BIRIM.search(sozcuk.strip())
+    if not m or not m[1] and (len(m[2]) == 1 or m[2] == "ha"):
+        return None
+    return BIRIMLER.get(m[2])
+
+
 def okunus(sozcuk: str, kisaltma: bool | None = None) -> str:
     """Ekin uyacağı okunuşu verir: '2023' -> 'iki bin yirmi üç', 'TDK' -> 'ke'.
 
     Rakamla biten yazılarda (29 Ekim 1923, %50, 14:30, A4) sondaki sayı okunur.
-    kisaltma None ise büyük harfli ve ünlüsüz yazılış (TBMM, CHP) harf harf okunur.
+    kisaltma None ise büyük harfli ve ünlüsüz yazılış (TBMM, CHP) harf harf, küçük harfli
+    birimler (km, kg) kısalttıkları sözcük gibi okunur.
     """
     sozcuk = sozcuk.strip()
+    if kisaltma is None and (birim := _birim(sozcuk)):
+        return birim
     m = re.search(r"[0-9][0-9.,:]*$", sozcuk)
     if m and sozcuk[-1].isdecimal():
         return _sayi_okunusu(m[0])
@@ -271,7 +293,7 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     son_ek = (kaynastirma if unluyle_biter else "") + ekler[ad]
     govde = sozcuk.strip()
     if ad in YAPIM_EKLERI:
-        if not (kisaltma or govde[-1].isdecimal() or govde.isupper()):
+        if not (kisaltma or govde[-1].isdecimal() or govde.isupper() or kisaltma is None and _birim(govde)):
             kesme = False
         if ad == "li" and son_sozcuk == "kuşadası":
             govde = govde[:-2]  # Kuşadalı
