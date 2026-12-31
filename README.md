@@ -159,6 +159,15 @@ Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le
 ("Ankara'yı", "Ankara'sı")
 ```
 
+Öteki kişilerin iyelik ekleri kişinin adıyla istenir:
+
+```pycon
+>>> [ek("kitap", kisi, kesme=False) for kisi in ["benim", "senin", "bizim", "sizin", "onların"]]
+['kitabım', 'kitabın', 'kitabımız', 'kitabınız', 'kitapları']
+>>> ek("araba", "benim", kesme=False), ek("şehir", "bizim", kesme=False), ek("Ankara", "bizim")
+('arabam', 'şehrimiz', "Ankara'mız")
+```
+
 `su` kurala uymaz; ilgi ve iyelik ekinde `n` ve `s` yerine `y` alır:
 
 ```pycon
@@ -417,6 +426,7 @@ turkce ek İstanbul li            # İstanbullu
 turkce ek 3 inci                 # 3'üncü
 turkce ek AÖF e --kisaltma       # AÖF'ye
 turkce ek ağaç i --kesmesiz      # ağacı
+turkce ek kitap benim --kesmesiz  # kitabım
 turkce ek "Van Gölü" e           # Van Gölü'ne
 turkce soru her şey hazır        # her şey hazır mı
 turkce dahi Mehmet               # Mehmet de

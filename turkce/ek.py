@@ -121,6 +121,9 @@ EKLER = {
     # 3. tekil kişi iyelik eki; "i" yazılışı belirtme ekine ait olduğu için
     # adıyla ya da ünlüyle biten sözcükteki biçimiyle ("si") verilir.
     "iyelik": ("si", "sı", "su", "sü"),
+    # Öteki kişilerin iyelik ekleri (evim, evin, evimiz ...). Yazılışları başka eklerle
+    # çakıştığı için ("in" ilgi ekidir) yalnızca kişi adıyla verilir.
+    "benim": (), "senin": (), "bizim": (), "sizin": (), "onların": (),
     "li": ("li", "lı", "lu", "lü"),
     "siz": ("siz", "sız", "suz", "süz"),
     "lik": ("lik", "lık", "luk", "lük"),
@@ -130,6 +133,7 @@ EKLER = {
 }
 _EK_ADI = {yazilis: ad for ad, yazilislar in EKLER.items() for yazilis in (ad, *yazilislar)}
 # Yeni sözcük türeten ekler özel addan kesmeyle ayrılmaz: Ankaralı, Türkçe.
+KISI_EKLERI = frozenset({"benim", "senin", "bizim", "sizin"})
 YAPIM_EKLERI = frozenset({"li", "siz", "lik", "ci", "ce"})
 # Tek ünlüsü başta olup ardından en az iki ünsüz gelen kısa yazılışlar sözcük gibi okunamaz
 # (ATM, İBB, ÖSYM). İkinci harfi r, l, n olanlar (ALT, İLK) ve buradakiler gerçek sözcüktür.
@@ -268,6 +272,9 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     Yapım ekleri ('li', 'siz', 'lik', 'ci', 'ce') özel addan kesmeyle ayrılmaz
     (Ankaralı, Türkçe); yalnızca rakam ve kısaltmadan ayrılır (2'lik, CHP'li).
 
+    'benim', 'senin', 'bizim', 'sizin', 'onların' o kişinin iyelik ekini getirir
+    (kitabım, kitabın, kitabımız, kitabınız, kitapları); 3. tekil kişininki 'iyelik'tir.
+
     İyelik ekiyle biten adlar hal ekinden önce n alır (Ağrı Dağı'na). Yaygın yer ve
     kurum adları tanınır; ötekiler iyelikli=True ile belirtilir: çocuğun kitabı -> kitabına.
     """
@@ -284,8 +291,9 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     c = "ç" if d == "t" else "c"
     kaynastirma = {"yönelme": "y", "belirtme": "y", "vasıta": "y", "ilgi": "n",
                    "iyelik": "s"}.get(ad, "")
-    if not kesme and son_sozcuk in Y_ALANLAR and kaynastirma:
-        kaynastirma = "y"
+    kisi_unlusu = "" if unluyle_biter else dar  # kapı-m, ev-i-m
+    if not kesme and son_sozcuk in Y_ALANLAR and (kaynastirma or ad in KISI_EKLERI):
+        kaynastirma, kisi_unlusu = "y", dar  # suyum
     if iyelikli is None:
         iyelikli = _iyelikli(sozcuk)
     if iyelikli and ad in ("yönelme", "belirtme", "bulunma", "ayrılma"):
@@ -296,6 +304,11 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
         "yönelme": genis,
         "belirtme": dar,
         "iyelik": dar,  # masası, kitabı, ağzı
+        "benim": kisi_unlusu + "m",
+        "senin": kisi_unlusu + "n",
+        "bizim": kisi_unlusu + "m" + dar + "z",
+        "sizin": kisi_unlusu + "n" + dar + "z",
+        "onların": "l" + genis + "r" + _DAR[genis],  # kitapları, evleri
         "ilgi": dar + "n",
         "vasıta": "l" + genis,
         "çoğul": "l" + genis + "r",
