@@ -210,6 +210,27 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("ABD", "e", kisaltma=True), "ABD'ye")
         self.assertEqual(t.ek("TBMM", "e", kisaltma=False), "TBMM'e")
 
+    def test_unluyle_baslayan_kisaltmalar(self):
+        for kisaltma, beklenen in {
+            "ABD": "ABD'ye", "ATM": "ATM'ye", "AVM": "AVM'ye", "AKP": "AKP'ye", "ÖSYM": "ÖSYM'ye",
+            "İBB": "İBB'ye", "IMF": "IMF'ye", "USB": "USB'ye", "EFT": "EFT'ye", "AB": "AB'ye",
+            "A.Ş.": "A.Ş.'ye", "T.C.": "T.C.'ye",
+            # büyük harfle yazılmış sözcükler ve sözcük gibi okunan kısaltmalar
+            "ÜST": "ÜST'e", "ALT": "ALT'a", "İLK": "İLK'e", "KARS": "KARS'a", "AFAD": "AFAD'a",
+            "İZMİR": "İZMİR'e", "YÖK": "YÖK'e", "ASLI": "ASLI'ya", "EV": "EV'e",
+        }.items():
+            with self.subTest(kisaltma=kisaltma):
+                self.assertEqual(t.ek(kisaltma, "e"), beklenen)
+        self.assertEqual(t.ek("ATM", "e", kisaltma=False), "ATM'a")
+
+    def test_kisaltma_son_sozcukten_anlasilir(self):
+        self.assertEqual(t.ek("yeni TDK", "de"), "yeni TDK'de")
+        self.assertEqual(t.ek("Galatasaray SK", "e"), "Galatasaray SK'ye")
+        self.assertEqual(t.ek("Örnek Gıda A.Ş.", "in"), "Örnek Gıda A.Ş.'nin")
+        self.assertEqual(t.ek("eski CHP", "li"), "eski CHP'li")
+        self.assertEqual(t.ek("TBMM Başkanı", "e", iyelikli=True), "TBMM Başkanı'na")
+        self.assertEqual(t.soru_eki("bu bir ATM"), "bu bir ATM mi")
+
     def test_birimler_sozcuk_gibi_okunur(self):
         self.kontrol({
             "5 km": "de den ye yi nin yle ler",

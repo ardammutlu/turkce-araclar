@@ -131,6 +131,10 @@ EKLER = {
 _EK_ADI = {yazilis: ad for ad, yazilislar in EKLER.items() for yazilis in (ad, *yazilislar)}
 # Yeni sözcük türeten ekler özel addan kesmeyle ayrılmaz: Ankaralı, Türkçe.
 YAPIM_EKLERI = frozenset({"li", "siz", "lik", "ci", "ce"})
+# Tek ünlüsü başta olup ardından en az iki ünsüz gelen kısa yazılışlar sözcük gibi okunamaz
+# (ATM, İBB, ÖSYM). İkinci harfi r, l, n olanlar (ALT, İLK) ve buradakiler gerçek sözcüktür.
+_BUYUK_YAZILAN_SOZCUKLER = frozenset({"ast", "aşk", "üst"})
+_NOKTALI = re.compile(r"(?:[^\W\d_]\.)+[^\W\d_]?")  # A.Ş., T.C.
 _SAYI = re.compile(r"^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$")
 _SAAT = re.compile(r"^([01]?\d|2[0-3])[:.]([0-5]\d)$")
 
@@ -155,12 +159,25 @@ def _birim(sozcuk: str) -> str | None:
     return BIRIMLER.get(m[2])
 
 
+def _harf_harf(sozcuk: str) -> bool:
+    """Yazının son sözcüğü harf harf okunan bir kısaltma mı: 'yeni TDK', 'ATM', 'Koç Holding A.Ş.'"""
+    son = next((s for s in reversed(sozcuk.split()) if any(h.isalpha() for h in s)), "")
+    if not son.isupper():
+        return False
+    harfler = "".join(h for h in kucuk_harf(son) if h.isalpha())
+    unluler = [h in UNLULER for h in harfler]
+    if len(harfler) == 1 or not any(unluler) or harfler == "ab" or _NOKTALI.fullmatch(son):
+        return True
+    return (len(harfler) in (3, 4) and unluler[0] and not any(unluler[1:])
+            and harfler[1] not in "rln" and harfler not in _BUYUK_YAZILAN_SOZCUKLER)
+
+
 def okunus(sozcuk: str, kisaltma: bool | None = None) -> str:
     """Ekin uyacağı okunuşu verir: '2023' -> 'iki bin yirmi üç', 'TDK' -> 'ke'.
 
     Rakamla biten yazılarda (29 Ekim 1923, %50, 14:30, A4) sondaki sayı okunur.
-    kisaltma None ise büyük harfli ve ünlüsüz yazılış (TBMM, CHP) harf harf, küçük harfli
-    birimler (km, kg) kısalttıkları sözcük gibi okunur.
+    kisaltma None ise büyük harfli ve sözcük gibi okunamayan yazılış (TBMM, ATM, A.Ş.) harf
+    harf, küçük harfli birimler (km, kg) kısalttıkları sözcük gibi okunur.
     """
     sozcuk = sozcuk.strip()
     if kisaltma is None and (birim := _birim(sozcuk)):
@@ -172,7 +189,7 @@ def okunus(sozcuk: str, kisaltma: bool | None = None) -> str:
     if not harfler:
         raise ValueError(f"okunamayan sözcük: {sozcuk!r}")
     if kisaltma is None:
-        kisaltma = sozcuk.isupper() and (len(harfler) == 1 or not any(h in UNLULER for h in harfler))
+        kisaltma = _harf_harf(sozcuk)
     if kisaltma:
         return HARF_ADLARI.get(harfler[-1], harfler[-1])
     return "".join(harfler)
@@ -293,7 +310,7 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
     son_ek = (kaynastirma if unluyle_biter else "") + ekler[ad]
     govde = sozcuk.strip()
     if ad in YAPIM_EKLERI:
-        if not (kisaltma or govde[-1].isdecimal() or govde.isupper() or kisaltma is None and _birim(govde)):
+        if not (kisaltma or govde[-1].isdecimal() or govde.split()[-1].isupper() or kisaltma is None and _birim(govde)):
             kesme = False
         if ad == "li" and son_sozcuk == "kuşadası":
             govde = govde[:-2]  # Kuşadalı

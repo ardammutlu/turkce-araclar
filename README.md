@@ -111,13 +111,15 @@ Sayıyla biten tarih, saat, yüzde ve adlarda ek sondaki sayının okunuşuna uy
 ["14:30'da", "17:00'de", "09:05'te"]
 ```
 
-Ünlüsü olmayan kısaltmalar harf harf okunur (TBMM → te-be-me-**me**). Sözcük gibi okunanlar sözcük gibi ek alır. Kural tutmadığında `kisaltma=` ile belirtilir:
+Ünlüsü olmayan kısaltmalar harf harf okunur (TBMM → te-be-me-**me**). Tek ünlüsü başta olup sözcük gibi okunamayanlar (ATM, İBB, ÖSYM) ve noktalı yazılanlar (A.Ş.) da öyledir. Ötekiler sözcük gibi ek alır. Kural tutmadığında `kisaltma=` ile belirtilir:
 
 ```pycon
 >>> ek("TBMM", "e"), ek("TDK", "de"), ek("NATO", "in")
 ("TBMM'ye", "TDK'de", "NATO'nun")
->>> ek("ABD", "e", kisaltma=True)
-"ABD'ye"
+>>> ek("ATM", "den"), ek("İBB", "in"), ek("Örnek Gıda A.Ş.", "e")
+("ATM'den", "İBB'nin", "Örnek Gıda A.Ş.'ye")
+>>> ek("SEO", "de"), ek("SEDAŞ", "e"), ek("AÖF", "e", kisaltma=True)
+("SEO'da", "SEDAŞ'a", "AÖF'ye")
 ```
 
 Küçük harfli birim kısaltmaları ise kısalttıkları sözcük gibi okunur (km → kilometre, kg → kilogram):
@@ -413,7 +415,7 @@ turkce hecele elma Türkiye       # el-ma Tür-ki-ye
 turkce ek İstanbul de            # İstanbul'da
 turkce ek İstanbul li            # İstanbullu
 turkce ek 3 inci                 # 3'üncü
-turkce ek ABD e --kisaltma       # ABD'ye
+turkce ek AÖF e --kisaltma       # AÖF'ye
 turkce ek ağaç i --kesmesiz      # ağacı
 turkce ek "Van Gölü" e           # Van Gölü'ne
 turkce soru her şey hazır        # her şey hazır mı
