@@ -75,15 +75,18 @@ IKIZLESENLER = {
 
 # Ünlüyle başlayan ek alınca son hecesindeki ünlüyü düşüren sözcükler (ağız -> ağzı).
 UNLU_DUSENLER = frozenset({
-    "ağız", "akıl", "akit", "alın", "asıl", "azim", "bağır", "bahis", "beyin", "boyun", "burun",
-    "böğür", "cisim", "devir", "emir", "fasıl", "fetih", "fikir", "gönül", "göğüs", "hacim",
-    "haciz", "hapis", "hüküm", "hüzün", "ilim", "isim", "izin", "kahır", "karın", "kasıt",
-    "kavim", "kayıp", "kayıt", "keşif", "keyif", "kısım", "kutup", "lütuf", "metin", "nabız",
-    "nakil", "nakit", "nehir", "nesil", "nutuk", "oğul", "omuz", "ömür", "rahim", "resim",
-    "sabır", "seyir", "şehir", "şekil", "ufuk", "vakit", "vasıf", "zehir", "zihin", "zulüm",
+    "ağız", "akıl", "akis", "akit", "alın", "asıl", "asır", "atıf", "azim", "bağır", "bahis",
+    "beniz", "beyin", "beyit", "boyun", "burun", "böğür", "cebir", "cisim", "cürüm", "devir",
+    "emir", "fasıl", "fesih", "fetih", "fikir", "geniz", "gönül", "göğüs", "hacim", "haciz",
+    "hapis", "hasım", "hazım", "hışım", "hüküm", "hüzün", "ilim", "isim", "izin", "kabir",
+    "kahır", "karın", "kasıt", "kavim", "kayıp", "kayıt", "kesir", "keşif", "keyif", "kısım",
+    "kibir", "kutup", "küfür", "lahit", "lütuf", "metin", "meyil", "mühür", "nabız", "nakil",
+    "nakit", "nefis", "nehir", "nesil", "nutuk", "oğul", "omuz", "ömür", "özür", "rahim",
+    "resim", "ritim", "sabır", "seyir", "sihir", "şahıs", "şehir", "şekil", "şükür", "tavır",
+    "ufuk", "vakit", "vasıf", "zehir", "zihin", "zikir", "zulüm",
 })
 # Bunlarda ünlü düşerken son ünsüz de yumuşar: kayıt -> kaydı. Ötekilerde sert kalır: vakit -> vakti.
-UNLU_DUSUP_YUMUSAYANLAR = frozenset({"akit", "kayıp", "kayıt", "kutup", "nakit"})
+UNLU_DUSUP_YUMUSAYANLAR = frozenset({"akit", "kayıp", "kayıt", "kutup", "lahit", "nakit"})
 
 # Ünlüyle bittiği halde ilgi ve iyelik ekinde n, s yerine y alan sözcükler (suyun, suyu).
 Y_ALANLAR = frozenset({"su", "akarsu"})

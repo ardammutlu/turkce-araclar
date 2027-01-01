@@ -493,7 +493,12 @@ class Ek(unittest.TestCase):
         beklenen = {"izin": "izni izne izinde", "şekil": "şekli şekle şekilde", "emir": "emri emre emirde",
                     "asıl": "aslı asla asılda", "ufuk": "ufku ufka ufukta", "lütuf": "lütfu lütfa lütufta",
                     "keşif": "keşfi keşfe keşifte", "hüzün": "hüznü hüzne hüzünde", "vakit": "vakti vakte vakitte",
+                    "şahıs": "şahsı şahsa şahısta", "özür": "özrü özre özürde", "tavır": "tavrı tavra tavırda",
+                    "mühür": "mührü mühre mühürde", "asır": "asrı asra asırda", "ritim": "ritmi ritme ritimde",
+                    "nefis": "nefsi nefse nefiste", "beyit": "beyti beyte beyitte", "fesih": "feshi feshe fesihte",
+                    "meyil": "meyli meyle meyilde", "geniz": "genzi genze genizde", "atıf": "atfı atfa atıfta",
                     # ünlü düşerken ünsüz de yumuşar
+                    "lahit": "lahdi lahde lahitte",
                     "kayıt": "kaydı kayda kayıtta", "kayıp": "kaybı kayba kayıpta",
                     "kutup": "kutbu kutba kutupta", "nakit": "nakdi nakde nakitte", "akit": "akdi akde akitte"}
         for sozcuk, bicimler in beklenen.items():

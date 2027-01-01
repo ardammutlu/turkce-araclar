@@ -202,6 +202,8 @@ Son hecesindeki ünlüyü düşüren sözcükler de bilinir (ünlü düşmesi). 
 ('şehirde', 'şehre')
 >>> [ek(sozcuk, "i", kesme=False) for sozcuk in ["izin", "şekil", "kayıt", "kayıp"]]
 ['izni', 'şekli', 'kaydı', 'kaybı']
+>>> [ek(sozcuk, "benim", kesme=False) for sozcuk in ["özür", "tavır", "şahıs", "mühür"]]
+['özrüm', 'tavrım', 'şahsım', 'mührüm']
 ```
 
 Bazı sözcüklerde aynı durumda son ünsüz ikizleşir (ünsüz türemesi):
