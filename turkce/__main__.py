@@ -5,7 +5,7 @@ import sys
 from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, de_baglaci, ek, hecele, iban_bicimle, iban_gecerli,
-               kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug, soru_eki,
+               kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_bicimle, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug, soru_eki,
                tarih_oku, tarih_yazi, tckn_gecerli, telefon_bicimle, ulestirme_sayi, vkn_gecerli)
 from .tarih import AYLAR
 
@@ -22,6 +22,9 @@ def main(argv=None) -> int:
     k = alt.add_parser("sayi", help="sayıyı yazıya çevirir: 1234 ya da 3,5")
     k.add_argument("sayi")
     k.add_argument("--bitisik", action="store_true", help="boşluksuz yaz")
+    k = alt.add_parser("bicimle", help="sayıyı binlik ayraçla yazar: 1234567.5 -> 1.234.567,5")
+    k.add_argument("sayi")
+    k.add_argument("--basamak", type=int, help="virgülden sonraki hane sayısı")
     k = alt.add_parser("oku", help="yazıyla sayıyı rakama çevirir: bin iki yüz -> 1200, dördüncü -> 4, "
                                    "iki lira elli kuruş -> 2,50, 16 Aralık 2026 -> 2026-12-16, üçe çeyrek var -> 02:45")
     k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
@@ -81,6 +84,8 @@ def main(argv=None) -> int:
         if a.komut == "sayi":
             yazi = ondalik_yazi(a.sayi)
             print(yazi.replace(" ", "") if a.bitisik else yazi)
+        elif a.komut == "bicimle":
+            print(sayi_bicimle(a.sayi, a.basamak))
         elif a.komut == "oku":
             metin = _metin(a)
             kucuk = kucuk_harf(metin).rstrip()

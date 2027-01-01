@@ -301,6 +301,16 @@ Ondalık sayılar için `ondalik_yazi` ve tersi `ondalik_oku` vardır. Virgülde
 Decimal('3.05')
 ```
 
+`sayi_bicimle` sayıyı Türkçedeki gibi yazar: binlikler noktayla, kesir virgülle ayrılır. Sunucunun dil ayarına bağlı değildir:
+
+```pycon
+>>> from turkce import sayi_bicimle
+>>> f"{1234567.5:,}", sayi_bicimle(1234567.5)
+('1,234,567.5', '1.234.567,5')
+>>> sayi_bicimle(1250, basamak=2), sayi_bicimle("0,125", basamak=2)
+('1.250,00', '0,13')
+```
+
 ## Tarih
 
 ```pycon
@@ -410,6 +420,7 @@ False
 ```bash
 turkce sayi 2026                 # iki bin yirmi altı
 turkce sayi 3,5                  # üç virgül beş
+turkce bicimle 1234567.5         # 1.234.567,5 (--basamak 2: 1.234.567,50)
 turkce oku bin iki yüz otuz dört  # 1234
 turkce oku yüz dördüncü          # 104
 turkce oku iki lira elli kuruş   # 2,50

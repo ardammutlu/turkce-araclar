@@ -596,6 +596,38 @@ class Ondalik(unittest.TestCase):
             t.ondalik_oku(3.5)
 
 
+class SayiBicimle(unittest.TestCase):
+    def test_ornekler(self):
+        beklenen = {0: "0", 999: "999", 1000: "1.000", -1234567: "-1.234.567", 1234567.5: "1.234.567,5",
+                    3.0: "3", 0.1: "0,1", 1e-7: "0,0000001", "1250,50": "1.250,50", "1.250": "1.250",
+                    Decimal("2.50"): "2,50", 10 ** 30: "1" + ".000" * 10}
+        for sayi, yazi in beklenen.items():
+            with self.subTest(sayi=sayi):
+                self.assertEqual(t.sayi_bicimle(sayi), yazi)
+
+    def test_basamak(self):
+        for sayi, basamak, yazi in [(1250, 2, "1.250,00"), (1234.565, 2, "1.234,57"), (999.995, 2, "1.000,00"),
+                                    (2.5, 0, "3"), (-2.5, 0, "-3"), (-0.001, 2, "0,00"), (0.05, 1, "0,1"),
+                                    (10 ** 30, 1, "1" + ".000" * 10 + ",0")]:
+            with self.subTest(sayi=sayi, basamak=basamak):
+                self.assertEqual(t.sayi_bicimle(sayi, basamak), yazi)
+
+    def test_bicimlenen_metin_ayni_degere_okunur(self):
+        for n in range(-2_000_000, 2_000_000, 7919):
+            yazi = t.sayi_bicimle(Decimal(n).scaleb(-2))
+            with self.subTest(yazi=yazi):
+                self.assertEqual(t.sayi_bicimle(yazi), yazi)
+                self.assertEqual(Decimal(yazi.replace(".", "").replace(",", ".")), Decimal(n).scaleb(-2))
+
+    def test_hatalar(self):
+        for yanlis in ("", "elma", "1.25.0", float("nan"), float("inf")):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.sayi_bicimle(yanlis)
+        for basamak in (-1, 1.5, True):
+            with self.subTest(basamak=basamak), self.assertRaises(ValueError):
+                t.sayi_bicimle(5, basamak)
+
+
 class Ulestirme(unittest.TestCase):
     def test_ornekler(self):
         beklenen = {
@@ -875,6 +907,8 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("sayi", "-21"), (0, "eksi yirmi bir"))
         self.assertEqual(self.calistir("sayi", "elma")[0], 2)
         self.assertEqual(self.calistir("oku", "üç", "virgül", "beş"), (0, "3,5"))
+        self.assertEqual(self.calistir("bicimle", "1234567.5"), (0, "1.234.567,5"))
+        self.assertEqual(self.calistir("bicimle", "1250", "--basamak", "2"), (0, "1.250,00"))
         self.assertEqual(self.calistir("sira", "4"), (0, "dördüncü"))
         self.assertEqual(self.calistir("ulestir", "6"), (0, "altışar"))
         self.assertEqual(self.calistir("ulestir", "0")[0], 2)

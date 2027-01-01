@@ -255,6 +255,32 @@ def _tutar(tutar) -> Decimal:
     return Decimal(metin)
 
 
+def sayi_bicimle(sayi, basamak: int | None = None) -> str:
+    """1234567.5 -> '1.234.567,5': binlikleri noktayla, kesri virgülle ayırır.
+
+    basamak virgülden sonraki hane sayısıdır (yarısı yukarı yuvarlanır); verilmezse kesir
+    olduğu gibi kalır. Metin verilirse Türkçe yazım da okunur: '1250,5' -> '1.250,5'.
+    """
+    deger = _tutar(sayi)
+    if not deger.is_finite():
+        raise ValueError(f"sayı okunamadı: {sayi!r}")
+    if basamak is None:
+        tam, _, kesir = format(abs(deger), "f").partition(".")
+        if isinstance(sayi, float):
+            kesir = kesir.rstrip("0")  # 3.0 -> 3
+    else:
+        if isinstance(basamak, bool) or not isinstance(basamak, int) or basamak < 0:
+            raise ValueError(f"basamak sıfır ya da artı bir tam sayı olmalı: {basamak!r}")
+        # quantize büyük sayılarda Decimal'in 28 hanelik sınırına takılır; tam sayıyla yuvarlanır.
+        pay, payda = abs(deger).as_integer_ratio()
+        birim = (2 * pay * 10 ** basamak + payda) // (2 * payda)
+        haneler = str(birim).zfill(basamak + 1)
+        ayrim = len(haneler) - basamak
+        tam, kesir = haneler[:ayrim], haneler[ayrim:]
+    yazi = f"{int(tam):,}".replace(",", ".") + (f",{kesir}" if kesir else "")
+    return f"-{yazi}" if deger < 0 and yazi.strip("0,") else yazi
+
+
 def para_yazi(tutar, bitisik: bool = False) -> str:
     """1250.5 -> 'bin iki yüz elli lira elli kuruş'. Kuruş yarısı yukarı yuvarlanır.
 
