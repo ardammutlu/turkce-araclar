@@ -6,7 +6,7 @@ from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, de_baglaci, ek, hecele, iban_bicimle, iban_gecerli,
                kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_bicimle, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug, soru_eki,
-               tarih_oku, tarih_yazi, tckn_gecerli, telefon_bicimle, ulestirme_sayi, vkn_gecerli)
+               tarih_araligi, tarih_oku, tarih_yazi, tckn_gecerli, telefon_bicimle, ulestirme_sayi, vkn_gecerli)
 from .tarih import AYLAR
 
 
@@ -37,6 +37,8 @@ def main(argv=None) -> int:
     k.add_argument("--bitisik", action="store_true")
     k = alt.add_parser("tarih", help="tarihi yazıya çevirir (2026-12-16 ya da 16.12.2026; verilmezse bugün)")
     k.add_argument("tarih", nargs="?", type=tarih_oku, default=None)
+    k.add_argument("bitis", nargs="?", type=tarih_oku, default=None,
+                   help="verilirse iki tarihin arası yazılır: 13-20 Aralık 2026")
     k.add_argument("--uzun", action="store_true", help="sayıları da yazıyla yaz")
     k = alt.add_parser("saat", help="saati yazıya çevirir: 14:30 -> on dört otuz")
     k.add_argument("saat")
@@ -106,7 +108,9 @@ def main(argv=None) -> int:
         elif a.komut == "para":
             print(para_yazi(a.tutar, a.bitisik))
         elif a.komut == "tarih":
-            print(tarih_yazi(a.tarih or date.today(), uzun=a.uzun))
+            if a.bitis and a.uzun:
+                raise ValueError("--uzun tarih aralığında kullanılamaz")
+            print(tarih_araligi(a.tarih, a.bitis) if a.bitis else tarih_yazi(a.tarih or date.today(), uzun=a.uzun))
         elif a.komut == "saat":
             print(saat_yazi(a.saat, a.konusma))
         elif a.komut == "hecele":

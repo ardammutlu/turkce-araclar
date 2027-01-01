@@ -773,6 +773,21 @@ class Tarih(unittest.TestCase):
         with self.assertRaises(TypeError):
             t.tarih_yazi("2026-12-16")
 
+    def test_aralik(self):
+        for bas, son, yazi in [
+            (date(2026, 12, 13), date(2026, 12, 20), "13-20 Aralık 2026"),
+            (date(2026, 11, 30), date(2026, 12, 2), "30 Kasım - 2 Aralık 2026"),
+            (date(2026, 12, 30), date(2027, 1, 2), "30 Aralık 2026 - 2 Ocak 2027"),
+            (date(2025, 12, 1), date(2026, 12, 2), "1 Aralık 2025 - 2 Aralık 2026"),  # ay aynı, yıl farklı
+            (date(2026, 12, 13), date(2026, 12, 13), "13 Aralık 2026"),
+            (datetime(2026, 12, 13, 9), date(2026, 12, 14), "13-14 Aralık 2026"),
+        ]:
+            with self.subTest(yazi=yazi):
+                self.assertEqual(t.tarih_araligi(bas, son), yazi)
+        with self.assertRaises(ValueError):
+            t.tarih_araligi(date(2026, 12, 20), date(2026, 12, 13))
+        with self.assertRaises(TypeError):
+            t.tarih_araligi("2026-12-13", date(2026, 12, 20))
 
     def test_oku_gidis_donus(self):
         for sira in range(date(2023, 12, 1).toordinal(), date(2025, 1, 31).toordinal()):
@@ -940,6 +955,9 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("tarih", "2026-12-16"), (0, "16 Aralık 2026 Çarşamba"))
         self.assertEqual(self.calistir("tarih", "1923-10-29", "--uzun"),
                          (0, "yirmi dokuz ekim bin dokuz yüz yirmi üç pazartesi"))
+        self.assertEqual(self.calistir("tarih", "2026-11-30", "2.12.2026"), (0, "30 Kasım - 2 Aralık 2026"))
+        self.assertEqual(self.calistir("tarih", "2026-12-20", "2026-12-13")[0], 2)
+        self.assertEqual(self.calistir("tarih", "2026-12-13", "2026-12-20", "--uzun")[0], 2)
         self.assertEqual(self.calistir("tarih", "16.12.2026"), (0, "16 Aralık 2026 Çarşamba"))
         self.assertEqual(self.calistir("oku", "16", "Aralık", "2026"), (0, "2026-12-16"))
         self.assertEqual(self.calistir("oku", "30", "Şubat", "2026")[0], 2)

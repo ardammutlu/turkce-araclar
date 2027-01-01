@@ -28,6 +28,25 @@ def tarih_yazi(tarih: date, uzun: bool = False, gun_adi: bool = True) -> str:
     return " ".join(parcalar)
 
 
+def tarih_araligi(baslangic: date, bitis: date) -> str:
+    """İki tarihin arasını ortak ay ve yılı yinelemeden yazar: '13-20 Aralık 2026'.
+
+    Aylar farklıysa '30 Kasım - 2 Aralık 2026', yıllar farklıysa '30 Aralık 2026 - 2 Ocak 2027'.
+    """
+    son = tarih_yazi(bitis, gun_adi=False)
+    ilk = tarih_yazi(baslangic, gun_adi=False)
+    a, b = [(t.year, t.month, t.day) for t in (baslangic, bitis)]  # date ile datetime karşılaştırılamaz
+    if a > b:
+        raise ValueError(f"başlangıç bitişten sonra: {ilk} - {son}")
+    if a == b:
+        return son
+    if a[:2] == b[:2]:
+        return f"{baslangic.day}-{son}"
+    if a[0] == b[0]:
+        ilk = ilk.rsplit(" ", 1)[0]
+    return f"{ilk} - {son}"
+
+
 _AY_SIRASI = {kucuk_harf(ay): i for i, ay in enumerate(AYLAR, 1)}
 _GUN_SIRASI = {kucuk_harf(gun): i for i, gun in enumerate(GUNLER)}
 

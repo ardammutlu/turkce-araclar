@@ -324,7 +324,17 @@ Decimal('3.05')
 
 Python'un `strftime("%B")` çağrısı sistemin diline bağlıdır; çoğu sunucuda `December` verir.
 
-`tarih_oku` tersini yapar. Takvimde olmayan günü ve tarihle tutmayan gün adını `ValueError` ile reddeder:
+`tarih_araligi` iki tarihin arasını, ortak ay ve yılı yinelemeden yazar:
+
+```pycon
+>>> from turkce import tarih_araligi
+>>> tarih_araligi(date(2026, 12, 13), date(2026, 12, 20))
+'13-20 Aralık 2026'
+>>> tarih_araligi(date(2026, 11, 30), date(2026, 12, 2))
+'30 Kasım - 2 Aralık 2026'
+```
+
+`tarih_oku`, `tarih_yazi`'nin tersini yapar. Takvimde olmayan günü ve tarihle tutmayan gün adını `ValueError` ile reddeder:
 
 ```pycon
 >>> from turkce import tarih_oku
@@ -431,6 +441,7 @@ turkce sira 4                    # dördüncü
 turkce ulestir 6                 # altışar
 turkce para 1.250,50             # bin iki yüz elli lira elli kuruş
 turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse bugün)
+turkce tarih 2026-12-13 2026-12-20  # 13-20 Aralık 2026
 turkce saat 14:30                # on dört otuz
 turkce saat 14:45 --konusma      # üçe çeyrek var
 turkce hecele elma Türkiye       # el-ma Tür-ki-ye
