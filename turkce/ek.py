@@ -91,6 +91,26 @@ UNLU_DUSUP_YUMUSAYANLAR = frozenset({"akit", "kayıp", "kayıt", "kutup", "lahit
 # Ünlüyle bittiği halde ilgi ve iyelik ekinde n, s yerine y alan sözcükler (suyun, suyu).
 Y_ALANLAR = frozenset({"su", "akarsu"})
 
+# Kökü değişen ya da araya n alan zamirler. Ekin kurala uyduğu biçimler (bende, kime) yazılmaz.
+ZAMIRLER = {
+    "ben": {"yönelme": "bana", "ilgi": "benim", "vasıta": "benimle"},
+    "sen": {"yönelme": "sana", "vasıta": "seninle"},
+    "biz": {"ilgi": "bizim", "vasıta": "bizimle"},
+    "siz": {"vasıta": "sizinle"},
+    "kim": {"vasıta": "kiminle"},
+    "ne": {"ilgi": "neyin"},
+} | {
+    zamir: {"belirtme": f"{govde}u", "yönelme": f"{govde}a", "bulunma": f"{govde}da",
+            "ayrılma": f"{govde}dan", "ilgi": f"{govde}un", "vasıta": f"{govde}unla",
+            "çoğul": f"{govde}lar", "siz": f"{govde}suz"}
+    for zamir, govde in (("o", "on"), ("bu", "bun"), ("şu", "şun"))
+}
+# İyelik ekiyle bitmiş gibi davranan zamirler: kendine, hepsini, birinden.
+IYELIKLI_ZAMIRLER = frozenset({
+    "başkası", "bazısı", "beriki", "biri", "birbiri", "birisi", "çoğu", "diğeri", "hangisi",
+    "hepsi", "hiçbiri", "hiçbirisi", "kendi", "kendisi", "kimisi", "öteki", "tümü",
+})
+
 # İyelik ekiyle biten sözcükler hal ekinden önce n alır: Ağrı Dağı'na, Ege Denizi'nde.
 # Yer ve kurum adlarının son sözcüğü bunlardan biriyse ek kendiliğinden böyle gelir.
 TAMLAMA_SONLARI = frozenset({
@@ -233,6 +253,7 @@ def _iyelikli(sozcuk: str) -> bool:
         return False
     son = sozcukler[-1]
     return (len(sozcukler) > 1 and son in TAMLAMA_SONLARI or son in BITISIK_TAMLAMALAR
+            or son in IYELIKLI_ZAMIRLER
             or son.endswith("oğlu"))
 
 
@@ -243,6 +264,16 @@ def _uyum(sozcuk: str, kisaltma: bool | None) -> tuple[str, str]:
     if kucuk_harf(sozcuk).split()[-1].translate(_SAPKASIZ) in INCE_ISTISNALAR:
         unlu = _INCELT.get(unlu, unlu)
     return okunan, unlu
+
+
+def _zamir(sozcuk: str, ad: str) -> str | None:
+    """Kurala uymayan zamirin ekli biçimi: ('ben', 'yönelme') -> 'bana'; değilse None."""
+    yer = len(sozcuk) - len(sozcuk.split()[-1])
+    son = sozcuk[yer:]
+    bicim = ZAMIRLER.get(kucuk_harf(son), {}).get(ad)
+    if bicim is None or len(son) > 1 and son.isupper():
+        return None
+    return sozcuk[:yer] + (bicim.capitalize() if son[0].isupper() else bicim)
 
 
 def soru_eki(sozcuk: str, kisaltma: bool | None = None) -> str:
@@ -280,6 +311,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
 
     İyelik ekiyle biten adlar hal ekinden önce n alır (Ağrı Dağı'na). Yaygın yer ve
     kurum adları tanınır; ötekiler iyelikli=True ile belirtilir: çocuğun kitabı -> kitabına.
+
+    Zamirler de kesme=False ile çekilir: ben -> bana, o -> onu, kendi -> kendine.
     """
     ad = _EK_ADI.get(kucuk_harf(tur).strip())
     if ad is None:
@@ -323,6 +356,8 @@ def ek(sozcuk: str, tur: str, kisaltma: bool | None = None, kesme: bool = True,
         "ce": c + genis,  # Türkçe, Almanca
         "sıra": ("" if unluyle_biter else dar) + "nc" + dar,  # 2'nci, 3'üncü
     }
+    if not kesme and not kisaltma and (zamir := _zamir(sozcuk.strip(), ad)):
+        return zamir
     son_ek = (kaynastirma if unluyle_biter else "") + ekler[ad]
     govde = sozcuk.strip()
     if ad in YAPIM_EKLERI:

@@ -175,6 +175,15 @@ Ek, yazılışıyla (`"de"`, `"ta"`, `"e"`, `"ya"`, `"i"`, `"in"`, `"den"`, `"le
 ('suyun', 'suyu')
 ```
 
+Zamirler de kurala uymaz; `kesme=False` ile doğru çekilir:
+
+```pycon
+>>> [ek(zamir, "e", kesme=False) for zamir in ["ben", "sen", "o", "bu", "kendi", "hepsi"]]
+['bana', 'sana', 'ona', 'buna', 'kendine', 'hepsine']
+>>> ek("ben", "in", kesme=False), ek("biz", "le", kesme=False), ek("kim", "le", kesme=False)
+('benim', 'bizimle', 'kiminle')
+```
+
 Cins adlar `kesme=False` ile ek alır. O zaman ünlüyle başlayan eklerde ünsüz yumuşaması da yapılır. Özel adlarda yumuşama yazıya geçmez (`Mehmet'e`), bu yüzden kesmeli kullanımda uygulanmaz:
 
 ```pycon

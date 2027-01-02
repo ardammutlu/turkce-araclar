@@ -514,6 +514,40 @@ class Ek(unittest.TestCase):
         self.assertEqual(t.ek("akarsu", "in", kesme=False), "akarsuyun")
         self.assertEqual(t.ek("koşu", "in", kesme=False), "koşunun")  # yalnızca listedekiler
 
+    def test_zamirler(self):
+        turler = ("i", "e", "de", "den", "in", "le")
+        for zamir, beklenen in {
+            "ben": "beni bana bende benden benim benimle",
+            "sen": "seni sana sende senden senin seninle",
+            "o": "onu ona onda ondan onun onunla",
+            "bu": "bunu buna bunda bundan bunun bununla",
+            "şu": "şunu şuna şunda şundan şunun şununla",
+            "biz": "bizi bize bizde bizden bizim bizimle",
+            "siz": "sizi size sizde sizden sizin sizinle",
+            "onlar": "onları onlara onlarda onlardan onların onlarla",
+            "kim": "kimi kime kimde kimden kimin kiminle",
+            "ne": "neyi neye nede neden neyin neyle",
+            "kendi": "kendini kendine kendinde kendinden kendinin kendiyle",
+            "hepsi": "hepsini hepsine hepsinde hepsinden hepsinin hepsiyle",
+            "öteki": "ötekini ötekine ötekinde ötekinden ötekinin ötekiyle",
+        }.items():
+            with self.subTest(zamir=zamir):
+                self.assertEqual([t.ek(zamir, tur, kesme=False) for tur in turler], beklenen.split())
+        self.assertEqual(t.ek("bu", "ler", kesme=False), "bunlar")
+        self.assertEqual(t.ek("o", "siz", kesme=False), "onsuz")
+        self.assertEqual(t.ek("o", "dir", kesme=False), "odur")
+
+    def test_zamir_yazimi(self):
+        self.assertEqual(t.ek("Ben", "e", kesme=False), "Bana")
+        self.assertEqual(t.ek("Şu", "i", kesme=False), "Şunu")
+        self.assertEqual(t.ek("O", "e", kesme=False), "Ona")
+        self.assertEqual(t.ek("işte bu", "e", kesme=False), "işte buna")
+        # Kesmeyle ek alan yazı özel addır, zamir değil.
+        self.assertEqual(t.ek("Ben", "e"), "Ben'e")
+        # Zamirle biten başka sözcükler etkilenmez.
+        self.assertEqual(t.ek("beden", "e", kesme=False), "bedene")
+        self.assertEqual(t.ek("tabu", "i", kesme=False), "tabuyu")
+
     def test_ozel_adlarda_yumusama_yazilmaz(self):
         self.assertEqual(t.ek("Mehmet", "e"), "Mehmet'e")
         self.assertEqual(t.ek("Sinop", "i"), "Sinop'u")
