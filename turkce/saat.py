@@ -1,7 +1,7 @@
-"""Saatleri Türkçe yazıya çevirme ve Türkçe söylenmiş saati okuma."""
+"""Saatleri ve süreleri Türkçe yazıya çevirme, Türkçe söylenmiş saati okuma."""
 
 import re
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from functools import lru_cache
 
 from .ek import ek
@@ -44,6 +44,36 @@ def saat_yazi(saat, konusma: bool = False) -> str:
     if d:
         parcalar += ["sıfır", sayi_yazi(d)] if d < 10 else [sayi_yazi(d)]
     return " ".join(parcalar)
+
+
+_BIRIMLER = (("gün", 86400), ("saat", 3600), ("dakika", 60), ("saniye", 1))
+
+
+def sure_yazi(sure, uzun: bool = False, en_fazla: int | None = None) -> str:
+    """Süreyi yazar: timedelta(hours=2, minutes=15) ya da 8100 (saniye) -> '2 saat 15 dakika'.
+
+    Sıfır olan birimler atlanır, saniyenin kesri atılır. uzun=True sayıları da yazıyla yazar:
+    'iki saat on beş dakika'. en_fazla en büyük kaç birimin yazılacağını sınırlar; kalanı
+    yuvarlanmaz, atılır: en_fazla=1 ile '2 saat'.
+    """
+    if isinstance(sure, timedelta):
+        saniye = sure // timedelta(seconds=1)
+    elif isinstance(sure, int) and not isinstance(sure, bool):
+        saniye = sure
+    else:
+        raise TypeError(f"timedelta ya da tam sayı saniye bekleniyordu: {sure!r}")
+    if saniye < 0:
+        raise ValueError(f"süre eksi olamaz: {sure!r}")
+    if en_fazla is not None and en_fazla < 1:
+        raise ValueError(f"en az bir birim yazılmalı: {en_fazla!r}")
+    parcalar = []
+    for ad, uzunluk in _BIRIMLER:
+        adet, saniye = divmod(saniye, uzunluk)
+        if adet:
+            parcalar.append(f"{sayi_yazi(adet) if uzun else adet} {ad}")
+    if not parcalar:
+        return "sıfır saniye" if uzun else "0 saniye"
+    return " ".join(parcalar[:en_fazla])
 
 
 @lru_cache(maxsize=1)

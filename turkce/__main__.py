@@ -5,7 +5,7 @@ import sys
 from datetime import date
 
 from . import (__version__, baslik, buyuk_harf, de_baglaci, ek, hecele, iban_bicimle, iban_gecerli,
-               kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_bicimle, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug, soru_eki,
+               kucuk_harf, ondalik_oku, ondalik_yazi, para_oku, para_yazi, saat_oku, saat_yazi, sayi_bicimle, sayi_oku, sayi_yazi, sira_oku, sira_sayi, sirala, slug, soru_eki, sure_yazi,
                tarih_araligi, tarih_oku, tarih_yazi, tckn_gecerli, telefon_bicimle, ulestirme_sayi, vkn_gecerli)
 from .tarih import AYLAR
 
@@ -44,6 +44,10 @@ def main(argv=None) -> int:
     k.add_argument("saat")
     k.add_argument("--konusma", action="store_true",
                    help="günlük konuşmadaki gibi: 14:45 -> üçe çeyrek var")
+    k = alt.add_parser("sure", help="saniyeyi süre olarak yazar: 8100 -> 2 saat 15 dakika")
+    k.add_argument("saniye", type=int)
+    k.add_argument("--uzun", action="store_true", help="sayıları da yazıyla yaz")
+    k.add_argument("--en-fazla", type=int, metavar="N", help="en büyük N birimi yaz")
     k = alt.add_parser("hecele", help="sözcükleri hecelerine ayırır")
     k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
     k = alt.add_parser("ek", help="ek getirir: İstanbul de -> İstanbul'da")
@@ -116,6 +120,8 @@ def main(argv=None) -> int:
             print(tarih_araligi(a.tarih, a.bitis) if a.bitis else tarih_yazi(a.tarih or date.today(), uzun=a.uzun))
         elif a.komut == "saat":
             print(saat_yazi(a.saat, a.konusma))
+        elif a.komut == "sure":
+            print(sure_yazi(a.saniye, a.uzun, a.en_fazla))
         elif a.komut == "hecele":
             print(" ".join("-".join(hecele(s)) for s in _metin(a).split()))
         elif a.komut == "ek":

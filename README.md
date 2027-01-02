@@ -12,6 +12,7 @@ Python'un Türkçede yanlış yaptığı ya da hiç yapmadığı işler için ba
 - **Tarihi okuma:** `16 Aralık 2026`, `16.12.2026` ya da yazıyla yazılmışı → `date(2026, 12, 16)`.
 - **Saati yazıya çevirme:** `14:30` → `on dört otuz` ya da konuşmadaki gibi `iki buçuk`.
 - **Saati okuma:** `on dört otuz` → `time(14, 30)`, `üçe çeyrek var` → `time(2, 45)`.
+- **Süreyi yazma:** `8100` saniye ya da `timedelta` → `2 saat 15 dakika`.
 - **Heceleme:** `kahramanmaraş` → `kah-ra-man-ma-raş`.
 - **Doğru büyük/küçük harf:** `I` → `ı`, `i` → `İ`.
 - **Türk alfabesine göre sıralama:** `c, ç, d … ı, i … s, ş …`
@@ -382,6 +383,17 @@ ValueError: 16 Aralık 2026 Çarşamba günüdür: '16 Aralık 2026 Perşembe'
 (datetime.time(14, 30), datetime.time(9, 5))
 ```
 
+`sure_yazi` bir `timedelta`'yı ya da saniye sayısını süre olarak yazar. Sıfır olan birimler atlanır, `en_fazla` yalnızca en büyük birimleri bırakır:
+
+```pycon
+>>> from datetime import timedelta
+>>> from turkce import sure_yazi
+>>> str(timedelta(days=1, hours=2, minutes=15)), sure_yazi(timedelta(days=1, hours=2, minutes=15))
+('1 day, 2:15:00', '1 gün 2 saat 15 dakika')
+>>> sure_yazi(8100, uzun=True), sure_yazi(93784, en_fazla=2)
+('iki saat on beş dakika', '1 gün 2 saat')
+```
+
 ## Heceleme
 
 ```pycon
@@ -455,6 +467,7 @@ turkce tarih 2026-12-16          # 16 Aralık 2026 Çarşamba (tarih verilmezse 
 turkce tarih 2026-12-13 2026-12-20  # 13-20 Aralık 2026
 turkce saat 14:30                # on dört otuz
 turkce saat 14:45 --konusma      # üçe çeyrek var
+turkce sure 8100                 # 2 saat 15 dakika
 turkce hecele elma Türkiye       # el-ma Tür-ki-ye
 turkce ek İstanbul de            # İstanbul'da
 turkce ek İstanbul li            # İstanbullu

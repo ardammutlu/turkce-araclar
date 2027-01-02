@@ -5,7 +5,7 @@ import pathlib
 import re
 import unicodedata
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 import turkce as t
@@ -958,6 +958,35 @@ class Saat(unittest.TestCase):
             t.saat_oku(1430)
 
 
+class Sure(unittest.TestCase):
+    def test_ornekler(self):
+        for sure, beklenen in {
+            0: "0 saniye", 59: "59 saniye", 60: "1 dakika", 3600: "1 saat", 3601: "1 saat 1 saniye",
+            8100: "2 saat 15 dakika", 86399: "23 saat 59 dakika 59 saniye", 86400: "1 gün",
+            timedelta(days=10, hours=3): "10 gün 3 saat",
+            timedelta(minutes=5, milliseconds=900): "5 dakika",
+            timedelta(milliseconds=5): "0 saniye",
+        }.items():
+            with self.subTest(sure=sure):
+                self.assertEqual(t.sure_yazi(sure), beklenen)
+
+    def test_uzun_ve_en_fazla(self):
+        self.assertEqual(t.sure_yazi(8100, uzun=True), "iki saat on beş dakika")
+        self.assertEqual(t.sure_yazi(0, uzun=True), "sıfır saniye")
+        self.assertEqual(t.sure_yazi(93784, en_fazla=2), "1 gün 2 saat")
+        self.assertEqual(t.sure_yazi(3601, en_fazla=9), "1 saat 1 saniye")
+
+    def test_hatalar(self):
+        for yanlis in (-1, timedelta(seconds=-5), timedelta(milliseconds=-1)):
+            with self.subTest(yanlis=yanlis), self.assertRaises(ValueError):
+                t.sure_yazi(yanlis)
+        with self.assertRaises(ValueError):
+            t.sure_yazi(60, en_fazla=0)
+        for yanlis in ("60", 1.5, True, None):
+            with self.subTest(yanlis=yanlis), self.assertRaises(TypeError):
+                t.sure_yazi(yanlis)
+
+
 class Komut(unittest.TestCase):
     def calistir(self, *argv):
         cikti = io.StringIO()
@@ -1018,6 +1047,9 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("saat", "14:30"), (0, "on dört otuz"))
         self.assertEqual(self.calistir("saat", "14:45", "--konusma"), (0, "üçe çeyrek var"))
         self.assertEqual(self.calistir("saat", "25:00")[0], 2)
+        self.assertEqual(self.calistir("sure", "8100"), (0, "2 saat 15 dakika"))
+        self.assertEqual(self.calistir("sure", "93784", "--en-fazla", "1", "--uzun"), (0, "bir gün"))
+        self.assertEqual(self.calistir("sure", "-5")[0], 2)
         self.assertEqual(self.calistir("hecele", "elma", "Türkiye"), (0, "el-ma Tür-ki-ye"))
 
 
