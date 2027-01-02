@@ -398,11 +398,13 @@ ValueError: 16 Aralık 2026 Çarşamba günüdür: '16 Aralık 2026 Perşembe'
 >>> from turkce import baslik, slug
 >>> baslik("istanbul'da IĞDIR (ırmak)")
 "İstanbul'da Iğdır (Irmak)"
+>>> baslik("suç ve ceza", baglac_kucuk=True)
+'Suç ve Ceza'
 >>> slug("Çok Güzel Şehir: İstanbul & Iğdır!")
 'cok-guzel-sehir-istanbul-igdir'
 ```
 
-Python'un `"istanbul'da".title()` çağrısı `"Istanbul'Da"` verir.
+Python'un `"istanbul'da".title()` çağrısı `"Istanbul'Da"` verir. `baglac_kucuk=True` kitap ve film adlarının kuralını uygular: `ve`, `ile`, `ya`, `ki`, `de` gibi bağlaçlar ve soru eki, ilk sözcük değilse küçük yazılır.
 
 ## TCKN, VKN ve IBAN
 
@@ -464,6 +466,7 @@ turkce ek "Van Gölü" e           # Van Gölü'ne
 turkce soru her şey hazır        # her şey hazır mı
 turkce dahi Mehmet               # Mehmet de
 turkce baslik ırmak kıyısı       # Irmak Kıyısı
+turkce baslik suç ve ceza --baglac-kucuk  # Suç ve Ceza
 turkce slug "Şirin Köy"          # sirin-koy
 turkce sirala isimler.txt        # satırları Türk alfabesine göre dizer
 turkce tckn 10000000146          # geçerli (çıkış kodu 0)

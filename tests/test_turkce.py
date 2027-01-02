@@ -697,6 +697,22 @@ class Harf(unittest.TestCase):
         self.assertEqual(t.baslik("istanbul'da IĞDIR (ırmak)"), "İstanbul'da Iğdır (Irmak)")
         self.assertEqual(t.baslik("  iki   boşluk "), "  İki   Boşluk ")
 
+    def test_baslik_baglac_kucuk(self):
+        for metin, beklenen in {
+            "suç ve ceza": "Suç ve Ceza",
+            "SAVAŞ VE BARIŞ": "Savaş ve Barış",
+            "ya hep ya hiç": "Ya Hep ya Hiç",
+            "ve çanlar kimin için çalıyor": "Ve Çanlar Kimin İçin Çalıyor",
+            "küçük kara balık mı?": "Küçük Kara Balık mı?",
+            "cumhuriyet: ve sonrası": "Cumhuriyet: Ve Sonrası",
+            "- de ki": "- De ki",
+            "veda  ile\nkimse": "Veda  ile\nKimse",
+        }.items():
+            with self.subTest(metin=metin):
+                self.assertEqual(t.baslik(metin, baglac_kucuk=True), beklenen)
+        self.assertEqual(t.baslik("suç ve ceza"), "Suç Ve Ceza")
+        self.assertEqual(t.baslik("", baglac_kucuk=True), "")
+
     def test_sirala(self):
         karisik = ["şeker", "çay", "cam", "dal", "ıhlamur", "incir", "Zeytin", "sabun",
                    "öğle", "ot", "uzay", "ülke", "Çiçek", "ağaç", "gül", "ğ", "hece"]
@@ -977,6 +993,7 @@ class Komut(unittest.TestCase):
         self.assertEqual(self.calistir("soru", "her", "şey", "hazır"), (0, "her şey hazır mı"))
         self.assertEqual(self.calistir("dahi", "Mehmet"), (0, "Mehmet de"))
         self.assertEqual(self.calistir("baslik", "ırmak", "kıyısı"), (0, "Irmak Kıyısı"))
+        self.assertEqual(self.calistir("baslik", "suç", "ve", "ceza", "--baglac-kucuk"), (0, "Suç ve Ceza"))
         self.assertEqual(self.calistir("slug", "Şirin Köy"), (0, "sirin-koy"))
         self.assertEqual(self.calistir("tckn", "10000000146"), (0, "geçerli"))
         self.assertEqual(self.calistir("tckn", "10000000147"), (1, "geçersiz"))

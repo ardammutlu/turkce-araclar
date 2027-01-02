@@ -34,9 +34,31 @@ def _bas_harfi_buyut(m: re.Match) -> str:
     return sozcuk
 
 
-def baslik(metin: str) -> str:
-    """Her sözcüğün ilk harfini büyütür. Kesme işaretinden sonrası küçük kalır."""
-    return re.sub(r"\S+", _bas_harfi_buyut, metin)
+# Kitap, film ve yazı adlarında küçük harfle yazılan bağlaçlar ve soru eki (TDK yazım kuralı).
+KUCUK_KALANLAR = frozenset({
+    "ve", "ile", "ya", "veya", "yahut", "ki", "da", "de", "mı", "mi", "mu", "mü",
+})
+
+
+def baslik(metin: str, baglac_kucuk: bool = False) -> str:
+    """Her sözcüğün ilk harfini büyütür. Kesme işaretinden sonrası küçük kalır.
+
+    baglac_kucuk=True kitap ve film adlarındaki kuralı uygular: ilk sözcük dışındaki
+    bağlaçlar ve soru eki küçük kalır: 'suç ve ceza' -> 'Suç ve Ceza'.
+    """
+    ilk = True
+
+    def degistir(m: re.Match) -> str:
+        nonlocal ilk
+        sozcuk = kucuk_harf(m.group(0))
+        if not any(h.isalpha() for h in sozcuk):
+            return sozcuk  # baştaki tire ya da sayı ilk sözcük sayılmaz
+        kucuk_kalir = baglac_kucuk and not ilk and sozcuk.strip(".,;:!?…\"'’”()") in KUCUK_KALANLAR
+        # Alt başlık yeni bir başlangıçtır: "Nutuk: Ve Sonrası".
+        ilk = sozcuk.endswith((":", ".", "!", "?"))
+        return sozcuk if kucuk_kalir else _bas_harfi_buyut(m)
+
+    return re.sub(r"\S+", degistir, metin)
 
 
 def _harf_sirasi(harf: str) -> tuple:

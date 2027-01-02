@@ -66,6 +66,9 @@ def main(argv=None) -> int:
                        ("baslik", "baş harfleri büyütür"), ("slug", "adrese uygun yapar")]:
         k = alt.add_parser(ad, help=yardim)
         k.add_argument("metin", nargs="*", help="verilmezse girişten okunur")
+        if ad == "baslik":
+            k.add_argument("--baglac-kucuk", action="store_true",
+                           help="kitap adlarındaki gibi: suç ve ceza -> Suç ve Ceza")
     k = alt.add_parser("sirala", help="satırları Türk alfabesine göre sıralar")
     k.add_argument("dosya", nargs="?", type=argparse.FileType("r", encoding="utf-8"),
                    default=sys.stdin)
@@ -119,8 +122,10 @@ def main(argv=None) -> int:
             print(ek(a.sozcuk, a.ek, a.kisaltma, kesme=not a.kesmesiz, iyelikli=a.iyelikli))
         elif a.komut in ("soru", "dahi"):
             print((soru_eki if a.komut == "soru" else de_baglaci)(_metin(a)))
-        elif a.komut in ("buyuk", "kucuk", "baslik", "slug"):
-            islem = {"buyuk": buyuk_harf, "kucuk": kucuk_harf, "baslik": baslik, "slug": slug}
+        elif a.komut == "baslik":
+            print(baslik(_metin(a), a.baglac_kucuk))
+        elif a.komut in ("buyuk", "kucuk", "slug"):
+            islem = {"buyuk": buyuk_harf, "kucuk": kucuk_harf, "slug": slug}
             print(islem[a.komut](_metin(a)))
         elif a.komut == "sirala":
             satirlar = [s.rstrip("\n") for s in a.dosya if s.strip()]
